@@ -113,7 +113,7 @@ Objetivo: compilar limpo e ter rede de segurança.
 Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 
 ### Refatoração (!)
-- [ ] Criar `core/document.rs` com `Document` e `Layer` (uma camada no início)
+- [x] Criar `core/document.rs` com `Document` e `Layer` (uma camada no início)
 - [ ] Criar `core/view.rs` movendo zoom/pan/rotação/matriz do `Canvas`
 - [ ] `App` passa a guardar `Option<Document>` + `ViewState`
 - [ ] Criar `core/input.rs` com `PointerEvent` e converter os eventos GTK nele
