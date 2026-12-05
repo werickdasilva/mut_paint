@@ -99,8 +99,8 @@ Objetivo: compilar limpo e ter rede de segurança.
 - [x] Renomear `readme.md` → `README.md` com: descrição, screenshot, dependências por distro, build, atalhos
 - [x] Preencher `Cargo.toml`: `description`, `license = "GPL-3.0-or-later"`, `repository`, `authors`
 - [x] `.gitignore` revisado
-- [ ] GitHub Actions (`.github/workflows/ci.yml`): `fmt --check`, `clippy`, `build`, `test`
-  - [ ] Instalar `libgtk-4-dev` no runner (Ubuntu recente, que tenha GTK ≥ 4.14)
+- [x] GitHub Actions (`.github/workflows/ci.yml`): `fmt --check`, `clippy`, `build`, `test`
+  - [x] Instalar `libgtk-4-dev` no runner (Ubuntu recente, que tenha GTK ≥ 4.14)
 - [ ] Criar `docs/ARCHITECTURE.md` com as decisões acima
 - [ ] Criar `CHANGELOG.md` (formato Keep a Changelog)
 
