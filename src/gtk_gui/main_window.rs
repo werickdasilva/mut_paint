@@ -18,7 +18,7 @@ use gtk::{
         BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, ToggleButtonExt, WidgetExt,
     },
 };
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 const TOOL_PAN_ID: &str = "builtin.pan";
 const TOOL_BRUSH_ID: &str = "builtin.brush";
@@ -292,20 +292,102 @@ impl MainWindow {
             .set_accels_for_action(actions::app::EXPORT_PNG, &["<Ctrl><Shift>S"]);
     }
 
+    /// Intercepta o fechamento da janela: se houver alterações não
+    /// salvas, pergunta antes (Salvar / Descartar / Cancelar).
+    pub fn confirm_close(&self) {
+        let window = self.window.clone();
+        let program = self.program.clone();
+        // `true` depois que o usuário já decidiu — evita loop ao
+        // chamar `close()` de novo dentro do callback.
+        let confirmed = Rc::new(Cell::new(false));
+
+        self.window.connect_close_request(move |win| {
+            if confirmed.get() || !program.is_dirty() {
+                return glib::Propagation::Proceed;
+            }
+
+            let buttons: &[&str] = &[tr("Salvar"), tr("Descartar"), tr("Cancelar")];
+            let dialog = AlertDialog::builder()
+                .message(tr("Salvar alterações?"))
+                .detail(tr("O documento tem alterações não salvas."))
+                .modal(true)
+                .buttons(buttons)
+                .cancel_button(2)
+                .default_button(0)
+                .build();
+
+            let (program, confirmed, win) = (program.clone(), confirmed.clone(), win.clone());
+            let (choose_parent, window_inner) = (window.clone(), window.clone());
+            dialog.choose(
+                Some(&choose_parent),
+                None::<&Cancellable>,
+                move |response| {
+                    match response {
+                        // "Salvar": abre o diálogo de exportar; sucesso fecha.
+                        Ok(0) => {
+                            let (program, confirmed, win) =
+                                (program.clone(), confirmed.clone(), win.clone());
+                            let parent = window_inner.clone();
+                            let dialog_parent = window_inner.clone();
+                            SaveImage::new().run(&parent, move |path| {
+                                if let Some(path) = path {
+                                    match program.export_png(&path) {
+                                        Ok(()) => {
+                                            confirmed.set(true);
+                                            win.close();
+                                        }
+                                        Err(err) => {
+                                            let dialog = AlertDialog::builder()
+                                                .message(tr("Não foi possível exportar a imagem"))
+                                                .detail(&err)
+                                                .modal(true)
+                                                .build();
+                                            dialog.choose(
+                                                Some(&dialog_parent),
+                                                None::<&Cancellable>,
+                                                |_| {},
+                                            );
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                        // "Descartar": fecha sem salvar.
+                        Ok(1) => {
+                            confirmed.set(true);
+                            win.close();
+                        }
+                        // "Cancelar" ou fechar o diálogo: não faz nada.
+                        _ => {}
+                    }
+                },
+            );
+
+            glib::Propagation::Stop
+        });
+    }
+
     pub fn exit(&self) {
-        let app = self.gtk_app.clone();
+        let window = self.window.clone();
         let action = SimpleAction::new(actions::EXIT, None);
         action.connect_activate(clone!(
             #[strong]
-            app,
+            window,
             move |_, _| {
-                app.quit();
+                // Fecha a janela — passa pela confirmação de alterações.
+                window.close();
             }
         ));
 
         self.gtk_app.add_action(&action);
         self.gtk_app
             .set_accels_for_action(actions::app::EXIT, &["<Ctrl>Q"]);
+
+        // Quando a janela fecha de vez, encerra o aplicativo.
+        let app = self.gtk_app.clone();
+        self.window.connect_destroy(move |_| {
+            app.quit();
+        });
     }
 
     pub fn window(&self) -> ApplicationWindow {
@@ -328,6 +410,7 @@ impl MainWindow {
         self.new_document();
         self.open_image();
         self.export_png();
+        self.confirm_close();
         self.register_zoom_action();
         self.register_rotate_action();
         self.register_tools_action();

@@ -103,6 +103,11 @@ impl App {
         }
     }
 
+    /// `true` quando o documento tem alterações não salvas.
+    pub fn is_dirty(&self) -> bool {
+        self.dirty
+    }
+
     /// Título da janela: "MutPaint — nome_do_arquivo" com " *" quando
     /// há alterações não salvas. Documento sem arquivo vira "Sem título".
     pub fn title(&self) -> String {

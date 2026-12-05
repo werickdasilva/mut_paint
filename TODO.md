@@ -131,7 +131,7 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 - [x] "Salvar como..." / "Exportar PNG" (Ctrl+Shift+S) com `FileDialog`
 - [x] Diálogo de erro em falha de escrita
 - [x] Título da janela mostra nome do arquivo e `*` se houver alterações não salvas
-- [ ] Confirmar antes de fechar com alterações não salvas
+- [x] Confirmar antes de fechar com alterações não salvas
 
 ### Navegação
 - [ ] Zoom com âncora correta com rotação (usar matriz inversa)

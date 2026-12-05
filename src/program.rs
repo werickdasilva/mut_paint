@@ -92,6 +92,11 @@ impl Program {
         self.app.borrow().title()
     }
 
+    /// `true` quando há alterações não salvas no documento.
+    pub fn is_dirty(&self) -> bool {
+        self.app.borrow().is_dirty()
+    }
+
     pub fn on_event(&self, events: AppEvents) {
         self.app
             .borrow_mut()
