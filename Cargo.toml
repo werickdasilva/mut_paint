@@ -2,6 +2,10 @@
 name = "mut_paint"
 version = "0.1.0"
 edition = "2024"
+description = "A manga and comic drawing editor for Linux"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/werickdasilva/mut_paint"
+authors = ["Werick da Silva <werick.s.santana34@gmail.com>"]
 
 [dependencies]
 anyhow = "1.0.100"
