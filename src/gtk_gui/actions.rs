@@ -1,4 +1,5 @@
 pub const OPEN_IMAGE: &str = "open-image";
+pub const NEW_DOCUMENT: &str = "new-document";
 pub const ZOOM_IN: &str = "zoom-in";
 pub const ZOOM_OUT: &str = "zoom-out";
 pub const EXIT: &str = "exit";
@@ -14,6 +15,7 @@ pub mod app {
     const APP_PREFIX: &str = "app.";
     pub const EXIT: &str = concatcp!(APP_PREFIX, super::EXIT);
     pub const OPEN_IMAGE: &str = concatcp!(APP_PREFIX, super::OPEN_IMAGE);
+    pub const NEW_DOCUMENT: &str = concatcp!(APP_PREFIX, super::NEW_DOCUMENT);
     pub const ZOOM_IN: &str = concatcp!(APP_PREFIX, super::ZOOM_IN);
     pub const ZOOM_OUT: &str = concatcp!(APP_PREFIX, super::ZOOM_OUT);
     pub const ROTATE_LEFT: &str = concatcp!(APP_PREFIX, super::ROTATE_LEFT);

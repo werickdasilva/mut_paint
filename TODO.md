@@ -121,10 +121,10 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 - [x] Criar `core/render.rs`: compõe as camadas visíveis em uma surface e a GUI só a desenha na tela
 
 ### Novo documento
-- [ ] Struct `PagePreset` (A4, B5, Tabloide, Personalizado) com mm → px via dpi
-- [ ] Diálogo "Novo documento": preset, largura/altura, dpi (300/600), cor de fundo
-- [ ] Ctrl+N
-- [ ] Abrir imagem passa a criar `Document` com a imagem na camada
+- [x] Struct `PagePreset` (A4, B5, Tabloide, Personalizado) com mm → px via dpi
+- [x] Diálogo "Novo documento": preset, largura/altura, dpi (300/600), cor de fundo
+- [x] Ctrl+N
+- [x] Abrir imagem passa a criar `Document` com a imagem na camada
 
 ### Exportar
 - [ ] `core/io/png.rs`: `export_png(&Document, &Path) -> Result<()>`

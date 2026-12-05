@@ -1,5 +1,5 @@
 use crate::core::{app::App, event::AppEvents};
-use gtk::{cairo::Context, gdk_pixbuf::Pixbuf};
+use gtk::{cairo::Context, gdk::RGBA, gdk_pixbuf::Pixbuf};
 use std::cell::RefCell;
 
 #[derive(Default)]
@@ -71,6 +71,13 @@ impl Program {
             }
             Err(e) => Err(e.to_string()),
         }
+    }
+
+    pub fn new_document(&self, width: u32, height: u32, dpi: u32, background: Option<RGBA>) {
+        self.app
+            .borrow_mut()
+            .new_document(width, height, dpi, background);
+        self.state.borrow_mut().request_paint();
     }
 
     pub fn on_event(&self, events: AppEvents) {

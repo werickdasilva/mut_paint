@@ -13,7 +13,7 @@ use crate::{
 };
 use gtk::{
     cairo::{Context, Format, ImageSurface},
-    gdk::prelude::GdkCairoContextExt,
+    gdk::{RGBA, prelude::GdkCairoContextExt},
     gdk_pixbuf::Pixbuf,
 };
 
@@ -70,9 +70,21 @@ impl App {
         }
     }
 
-    /// Cria um documento em branco (usado pelo "Novo documento" do M1).
-    pub fn new_document(&mut self, width: u32, height: u32, dpi: u32) {
-        if let Ok(doc) = Document::new_blank(width, height, dpi) {
+    /// Cria um documento novo. `background` preenche a camada base;
+    /// `None` deixa transparente.
+    pub fn new_document(&mut self, width: u32, height: u32, dpi: u32, background: Option<RGBA>) {
+        if let Ok(mut doc) = Document::new_blank(width, height, dpi) {
+            if let Some(color) = background {
+                let surface = &doc.active_layer_mut().surface;
+                let ctx = Context::new(surface).unwrap();
+                ctx.set_source_rgba(
+                    f64::from(color.red()),
+                    f64::from(color.green()),
+                    f64::from(color.blue()),
+                    f64::from(color.alpha()),
+                );
+                let _ = ctx.paint();
+            }
             self.view
                 .set_content_size(doc.width as f64, doc.height as f64);
             self.document = Some(doc);

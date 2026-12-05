@@ -1,6 +1,6 @@
 use crate::{
     core::{event::AppEvents, input::PointerEvent},
-    gtk_gui::{actions, i18n::tr, open_image::OpenImage},
+    gtk_gui::{actions, i18n::tr, new_document::NewDocument, open_image::OpenImage},
     program::Program,
 };
 use gtk::{
@@ -82,6 +82,12 @@ impl MainWindow {
         let start_widget = gtk::Box::builder()
             .orientation(Orientation::Horizontal)
             .build();
+        let btn_new_document = Button::builder()
+            .icon_name("document-new")
+            .tooltip_text(tr("Novo documento"))
+            .action_name(actions::app::NEW_DOCUMENT)
+            .build();
+        start_widget.append(&btn_new_document);
         start_widget.append(&btn_open_image);
 
         let center_widget = gtk::Box::builder()
@@ -195,6 +201,46 @@ impl MainWindow {
             .set_accels_for_action(actions::app::OPEN_IMAGE, &["<Ctrl>O"]);
     }
 
+    pub fn new_document(&self) {
+        let window = self.window();
+        let program = self.program.clone();
+        let drawing = self.drawing.clone();
+
+        let action = SimpleAction::new(actions::NEW_DOCUMENT, None);
+        action.connect_activate(clone!(
+            #[strong]
+            program,
+            #[strong]
+            drawing,
+            move |_, _| {
+                NewDocument::new().run(
+                    &window,
+                    clone!(
+                        #[strong]
+                        program,
+                        #[strong]
+                        drawing,
+                        move |options| {
+                            if let Some(options) = options {
+                                program.new_document(
+                                    options.width,
+                                    options.height,
+                                    options.dpi,
+                                    options.background,
+                                );
+                                drawing.queue_draw();
+                            }
+                        }
+                    ),
+                );
+            }
+        ));
+
+        self.gtk_app.add_action(&action);
+        self.gtk_app
+            .set_accels_for_action(actions::app::NEW_DOCUMENT, &["<Ctrl>N"]);
+    }
+
     pub fn exit(&self) {
         let app = self.gtk_app.clone();
         let action = SimpleAction::new(actions::EXIT, None);
@@ -227,6 +273,7 @@ impl MainWindow {
     }
 
     pub fn connect_events(&self) {
+        self.new_document();
         self.open_image();
         self.register_zoom_action();
         self.register_rotate_action();

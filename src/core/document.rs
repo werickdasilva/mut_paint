@@ -4,6 +4,63 @@ use gtk::cairo::{Format, ImageSurface};
 /// Dpi padrão para documentos novos e imagens abertas.
 pub const DEFAULT_DPI: u32 = 300;
 
+/// Tamanho de página pré-definido em milímetros.
+///
+/// Usado pelo diálogo "Novo documento"; `Personalizado` é criado com
+/// `PagePreset::custom`.
+#[derive(Debug, Clone)]
+pub struct PagePreset {
+    /// Nome de exibição (ex.: "A4").
+    pub name: &'static str,
+    pub width_mm: f64,
+    pub height_mm: f64,
+}
+
+impl PagePreset {
+    /// Presets oferecidos na interface.
+    pub fn presets() -> Vec<PagePreset> {
+        vec![
+            PagePreset {
+                name: "A4",
+                width_mm: 210.0,
+                height_mm: 297.0,
+            },
+            PagePreset {
+                name: "B5",
+                width_mm: 176.0,
+                height_mm: 250.0,
+            },
+            PagePreset {
+                name: "Tabloide",
+                width_mm: 279.4,
+                height_mm: 431.8,
+            },
+            PagePreset::custom(210.0, 297.0),
+        ]
+    }
+
+    /// Preset de tamanho livre, para quando o usuário digita
+    /// largura/altura manualmente.
+    pub fn custom(width_mm: f64, height_mm: f64) -> Self {
+        PagePreset {
+            name: "Personalizado",
+            width_mm,
+            height_mm,
+        }
+    }
+
+    /// `true` quando o preset é o "Personalizado" (valores digitados).
+    pub fn is_custom(&self) -> bool {
+        self.name == "Personalizado"
+    }
+
+    /// Converte o tamanho de mm para pixels na resolução `dpi`.
+    pub fn size_px(&self, dpi: u32) -> (u32, u32) {
+        let px = |mm: f64| (mm / 25.4 * dpi as f64).round() as u32;
+        (px(self.width_mm), px(self.height_mm))
+    }
+}
+
 /// Modo de mesclagem de uma camada sobre as camadas abaixo dela.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BlendMode {
@@ -151,5 +208,25 @@ mod tests {
         assert_eq!(doc.layers.len(), 2);
         assert_eq!(doc.active_layer().id, id);
         assert_eq!(doc.active_layer().name, "Camada 2");
+    }
+
+    #[test]
+    fn a4_a_300dpi_tem_2480x3508_px() {
+        let a4 = PagePreset::presets().remove(0);
+        assert_eq!(a4.size_px(300), (2480, 3508));
+    }
+
+    #[test]
+    fn tabloid_a_300dpi_tem_3300x5100_px() {
+        let presets = PagePreset::presets();
+        let tabloid = presets.iter().find(|p| p.name == "Tabloide").unwrap();
+        assert_eq!(tabloid.size_px(300), (3300, 5100));
+    }
+
+    #[test]
+    fn personalisado_usa_valores_digitados() {
+        let custom = PagePreset::custom(100.0, 50.0);
+        assert_eq!(custom.name, "Personalizado");
+        assert_eq!(custom.size_px(100), (394, 197));
     }
 }
