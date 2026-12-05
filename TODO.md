@@ -134,15 +134,15 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 - [x] Confirmar antes de fechar com alterações não salvas
 
 ### Navegação
-- [ ] Zoom com âncora correta com rotação (usar matriz inversa)
-- [ ] Atualizar a matriz fora do `draw` (para `screen_to_canvas` funcionar antes do 1º frame)
-- [ ] Botões/atalhos: zoom 100% (Ctrl+0), ajustar à janela (Ctrl+9), rotação 0°
-- [ ] Estado vazio: "Crie um documento (Ctrl+N) ou abra uma imagem (Ctrl+O)"
+- [x] Zoom com âncora correta com rotação (usar matriz inversa)
+- [x] Atualizar a matriz fora do `draw` (para `screen_to_canvas` funcionar antes do 1º frame)
+- [x] Botões/atalhos: zoom 100% (Ctrl+0), ajustar à janela (Ctrl+9), rotação 0° (Ctrl+R)
+- [x] Estado vazio: "Crie um documento (Ctrl+N) ou abra uma imagem (Ctrl+O)"
 
 ### Testes
-- [ ] `ViewState`: conversão tela ↔ canvas (com zoom, pan e rotação, ida e volta)
-- [ ] `PagePreset`: mm → px (A4 a 300 dpi = 2480×3508)
-- [ ] `export_png`: exporta e relê com `image`, comparando dimensões
+- [x] `ViewState`: conversão tela ↔ canvas (com zoom, pan e rotação, ida e volta)
+- [x] `PagePreset`: mm → px (A4 a 300 dpi = 2480×3508)
+- [x] `export_png`: exporta e relê com `image`, comparando dimensões
 
 **Pronto quando:** você cria uma página B5, rabisca e exporta um PNG que abre em outro programa.
 

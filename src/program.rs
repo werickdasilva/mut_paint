@@ -46,6 +46,18 @@ impl Program {
         self.app.borrow_mut().zoom_out();
     }
 
+    pub fn zoom_actual(&self) {
+        self.app.borrow_mut().zoom_actual();
+    }
+
+    pub fn zoom_fit(&self) {
+        self.app.borrow_mut().zoom_fit();
+    }
+
+    pub fn rotate_reset(&self) {
+        self.app.borrow_mut().rotate_reset();
+    }
+
     pub fn rotate_left(&self) {
         self.app.borrow_mut().rotate_left();
     }
@@ -103,8 +115,8 @@ impl Program {
             .on_event(events, &mut self.state.borrow_mut());
     }
 
-    pub fn draw(&self, ctx: &Context) {
-        self.app.borrow_mut().draw(ctx);
+    pub fn draw(&self, ctx: &Context, width: f64, height: f64) {
+        self.app.borrow_mut().draw(ctx, width, height);
     }
 }
 

@@ -14,6 +14,8 @@ pub struct ViewState {
     pub rotation: f64,
     /// Tamanho do conteúdo em px de documento (x = largura, y = altura).
     content_size: Point,
+    /// Tamanho da área de desenho em px de tela. Atualizado a cada frame.
+    viewport_size: Point,
     /// Última posição conhecida do ponteiro em coordenadas de tela.
     /// Útil como âncora para ações sem evento de ponteiro (botões de zoom).
     pub last_pointer: Point,
@@ -28,6 +30,7 @@ impl ViewState {
             zoom: 1.0,
             rotation: 0.0,
             content_size: Point::ZERO,
+            viewport_size: Point::ZERO,
             last_pointer: Point::ZERO,
             matrix: Matrix::identity(),
         }
@@ -102,6 +105,59 @@ impl ViewState {
         self.position = Point::new(anchor.x - vx, anchor.y - vy);
         self.update_matrix();
         true
+    }
+
+    /// Define o tamanho da área de desenho (chamado a cada frame).
+    pub fn set_viewport_size(&mut self, width: f64, height: f64) {
+        self.viewport_size = Point::new(width, height);
+    }
+
+    /// Zoom 100% (1:1 pixel a pixel), centralizado na viewport.
+    /// Retorna true se o zoom mudou.
+    pub fn zoom_actual(&mut self) -> bool {
+        let anchor = Point::new(self.viewport_size.x / 2.0, self.viewport_size.y / 2.0);
+        self.zoom_at(anchor, 1.0 / self.zoom)
+    }
+
+    /// Ajusta o zoom para o conteúdo inteiro caber na viewport,
+    /// com `margin` px de respiro, e centraliza. Considera a rotação
+    /// atual ao calcular a caixa envolvente.
+    /// Retorna true se algo mudou.
+    pub fn zoom_fit(&mut self, margin: f64) -> bool {
+        let (vw, vh) = (self.viewport_size.x, self.viewport_size.y);
+        let (cw, ch) = (self.content_size.x, self.content_size.y);
+        if vw <= 0.0 || vh <= 0.0 || cw <= 0.0 || ch <= 0.0 {
+            return false;
+        }
+
+        // Caixa envolvente do retângulo rotacionado.
+        let (sin, cos) = self.rotation.sin_cos();
+        let bw = cw * cos.abs() + ch * sin.abs();
+        let bh = cw * sin.abs() + ch * cos.abs();
+
+        let avail_w = (vw - 2.0 * margin).max(1.0);
+        let avail_h = (vh - 2.0 * margin).max(1.0);
+        let new_zoom = (avail_w / bw).min(avail_h / bh).clamp(0.1, 10.0);
+
+        let changed = (new_zoom - self.zoom).abs() > f64::EPSILON
+            || (self.position.x - vw / 2.0).abs() > f64::EPSILON
+            || (self.position.y - vh / 2.0).abs() > f64::EPSILON;
+        if !changed {
+            return false;
+        }
+
+        self.zoom = new_zoom;
+        self.position = Point::new(vw / 2.0, vh / 2.0);
+        self.update_matrix();
+        true
+    }
+
+    /// Zera a rotação da visão.
+    pub fn reset_rotation(&mut self) {
+        if self.rotation != 0.0 {
+            self.rotation = 0.0;
+            self.update_matrix();
+        }
     }
 
     /// Rotaciona a visão em `radians` e recalcula a matriz.

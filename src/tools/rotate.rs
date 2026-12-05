@@ -37,6 +37,7 @@ impl Tool for RotateTool {
         match action {
             AppAction::RotateLeft => ctx.view.rotate_by(-self.step),
             AppAction::RotateRight => ctx.view.rotate_by(self.step),
+            AppAction::RotateReset => ctx.view.reset_rotation(),
             _ => return false,
         }
         ctx.needs_paint = true;

@@ -21,8 +21,14 @@ pub enum CursorKind {
 pub enum AppAction {
     ZoomIn,
     ZoomOut,
+    /// Zoom 100% (1:1), centralizado.
+    ZoomActual,
+    /// Ajusta o conteúdo inteiro à viewport.
+    ZoomFit,
     RotateLeft,
     RotateRight,
+    /// Volta a rotação para 0°.
+    RotateReset,
 }
 
 /// Contexto entregue às ferramentas durante os eventos.

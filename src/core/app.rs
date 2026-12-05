@@ -183,6 +183,21 @@ impl App {
         self.app_action(AppAction::ZoomOut);
     }
 
+    /// Zoom 100%, centralizado na área de desenho.
+    pub fn zoom_actual(&mut self) {
+        self.app_action(AppAction::ZoomActual);
+    }
+
+    /// Ajusta o conteúdo inteiro à área de desenho.
+    pub fn zoom_fit(&mut self) {
+        self.app_action(AppAction::ZoomFit);
+    }
+
+    /// Volta a rotação para 0°.
+    pub fn rotate_reset(&mut self) {
+        self.app_action(AppAction::RotateReset);
+    }
+
     pub fn rotate_left(&mut self) {
         self.app_action(AppAction::RotateLeft);
     }
@@ -243,9 +258,12 @@ impl App {
         Ok(())
     }
 
-    pub fn draw(&mut self, ctx: &Context) {
-        if let Some(doc) = &self.document {
-            render::render_document(ctx, doc, &self.view);
+    pub fn draw(&mut self, ctx: &Context, width: f64, height: f64) {
+        self.view.set_viewport_size(width, height);
+        match &self.document {
+            Some(doc) => render::render_document(ctx, doc, &self.view),
+            // Estado vazio: orienta o usuário sobre como começar.
+            None => render::render_empty_state(ctx, width, height),
         }
     }
 }

@@ -13,6 +13,25 @@ pub fn render_document(ctx: &Context, doc: &Document, view: &ViewState) {
     ctx.restore().unwrap();
 }
 
+/// Estado vazio: texto centralizado orientando a criar ou abrir.
+pub fn render_empty_state(ctx: &Context, width: f64, height: f64) {
+    ctx.save().unwrap();
+    ctx.select_font_face(
+        "Sans",
+        gtk::cairo::FontSlant::Normal,
+        gtk::cairo::FontWeight::Normal,
+    );
+    ctx.set_font_size(16.0);
+    let text = "Crie um documento (Ctrl+N) ou abra uma imagem (Ctrl+O)";
+    if let Ok(ext) = ctx.text_extents(text) {
+        let x = (width - ext.width()) / 2.0;
+        let y = (height - ext.height()) / 2.0 - ext.y_bearing();
+        ctx.move_to(x, y);
+        let _ = ctx.show_text(text);
+    }
+    ctx.restore().unwrap();
+}
+
 /// Pinta as camadas visíveis do documento em `ctx`, sem transformação.
 /// Usado tanto pela tela quanto pela exportação.
 pub fn paint_layers(ctx: &Context, doc: &Document) {

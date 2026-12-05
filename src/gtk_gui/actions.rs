@@ -3,6 +3,9 @@ pub const NEW_DOCUMENT: &str = "new-document";
 pub const EXPORT_PNG: &str = "export-png";
 pub const ZOOM_IN: &str = "zoom-in";
 pub const ZOOM_OUT: &str = "zoom-out";
+pub const ZOOM_ACTUAL: &str = "zoom-actual";
+pub const ZOOM_FIT: &str = "zoom-fit";
+pub const ROTATE_RESET: &str = "rotate-reset";
 pub const EXIT: &str = "exit";
 pub const ROTATE_LEFT: &str = "rotate-left";
 pub const ROTATE_RIGHT: &str = "rotate-right";
@@ -20,6 +23,9 @@ pub mod app {
     pub const EXPORT_PNG: &str = concatcp!(APP_PREFIX, super::EXPORT_PNG);
     pub const ZOOM_IN: &str = concatcp!(APP_PREFIX, super::ZOOM_IN);
     pub const ZOOM_OUT: &str = concatcp!(APP_PREFIX, super::ZOOM_OUT);
+    pub const ZOOM_ACTUAL: &str = concatcp!(APP_PREFIX, super::ZOOM_ACTUAL);
+    pub const ZOOM_FIT: &str = concatcp!(APP_PREFIX, super::ZOOM_FIT);
+    pub const ROTATE_RESET: &str = concatcp!(APP_PREFIX, super::ROTATE_RESET);
     pub const ROTATE_LEFT: &str = concatcp!(APP_PREFIX, super::ROTATE_LEFT);
     pub const ROTATE_RIGHT: &str = concatcp!(APP_PREFIX, super::ROTATE_RIGHT);
 

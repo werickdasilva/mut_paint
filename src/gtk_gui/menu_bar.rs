@@ -12,6 +12,7 @@ impl MenuBar {
         let menu_bar = Menu::new();
 
         menu_bar.append_submenu(Some(tr("Arquivo")), &Self::menu_file());
+        menu_bar.append_submenu(Some(tr("Visualizar")), &Self::menu_view());
 
         app.set_menubar(Some(&menu_bar));
     }
@@ -30,5 +31,18 @@ impl MenuBar {
         file.append_item(&exit);
 
         file
+    }
+
+    fn menu_view() -> Menu {
+        let view = Menu::new();
+        let zoom_actual = MenuItem::new(Some(tr("Zoom 100%")), Some(actions::app::ZOOM_ACTUAL));
+        let zoom_fit = MenuItem::new(Some(tr("Ajustar à janela")), Some(actions::app::ZOOM_FIT));
+        let rotate_reset = MenuItem::new(Some(tr("Rotação 0°")), Some(actions::app::ROTATE_RESET));
+
+        view.append_item(&zoom_actual);
+        view.append_item(&zoom_fit);
+        view.append_item(&rotate_reset);
+
+        view
     }
 }

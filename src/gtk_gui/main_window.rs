@@ -493,9 +493,9 @@ impl MainWindow {
             program,
             #[strong]
             window,
-            move |_, ctx, _, _| {
+            move |_, ctx, width, height| {
                 window.set_title(Some(&program.title()));
-                program.draw(ctx);
+                program.draw(ctx, width as f64, height as f64);
             }
         ));
     }
@@ -511,6 +511,45 @@ impl MainWindow {
                     program.zoom_in();
                     drawing.queue_draw();
                     label_zoom.set_label(program.zoom_view().as_str());
+                }
+            ),
+        );
+        self.on_register_action(
+            actions::ZOOM_FIT,
+            &["<Ctrl>9"],
+            clone!(
+                #[strong(rename_to = label_zoom)]
+                self.label_zoom,
+                move |program, drawing| {
+                    program.zoom_fit();
+                    drawing.queue_draw();
+                    label_zoom.set_label(program.zoom_view().as_str());
+                }
+            ),
+        );
+        self.on_register_action(
+            actions::ZOOM_ACTUAL,
+            &["<Ctrl>0"],
+            clone!(
+                #[strong(rename_to = label_zoom)]
+                self.label_zoom,
+                move |program, drawing| {
+                    program.zoom_actual();
+                    drawing.queue_draw();
+                    label_zoom.set_label(program.zoom_view().as_str());
+                }
+            ),
+        );
+        self.on_register_action(
+            actions::ROTATE_RESET,
+            &["<Ctrl>R"],
+            clone!(
+                #[strong(rename_to = label_rotate)]
+                self.label_rotate,
+                move |program, drawing| {
+                    program.rotate_reset();
+                    drawing.queue_draw();
+                    label_rotate.set_label(program.rotate_view().as_str());
                 }
             ),
         );
