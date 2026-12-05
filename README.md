@@ -1,55 +1,55 @@
 # MutPaint
 
-A manga and comic drawing editor for Linux, written in Rust with GTK 4 and Cairo.
+Um editor de mangá e quadrinhos para Linux, escrito em Rust com GTK 4 e Cairo.
 
-> Work in progress — early development stage.
+> Em desenvolvimento — estágio inicial.
 
-## Features
+## Funcionalidades
 
-- Open images (PNG, JPEG and other pixbuf formats)
-- Pan, zoom and rotate the canvas
-- Brush tool
+- Abrir imagens (PNG, JPEG e outros formatos pixbuf)
+- Mover, aproximar e rotacionar o canvas
+- Ferramenta pincel
 
-## Dependencies
+## Dependências
 
-You need the GTK 4 development packages for your distro:
+Você precisa dos pacotes de desenvolvimento do GTK 4 para a sua distro:
 
 - **Debian/Ubuntu:** `sudo apt install libgtk-4-dev`
 - **Fedora:** `sudo dnf install gtk4-devel`
 - **Arch Linux:** `sudo pacman -S gtk4 base-devel`
 
-## Build
+## Compilar
 
 ```sh
 cargo build --release
 ```
 
-## Run
+## Executar
 
 ```sh
 cargo run
-# or
+# ou
 ./target/release/mut_paint
 ```
 
-## Controls
+## Controles
 
-| Action | Shortcut |
+| Ação | Atalho |
 |---|---|
-| Open image | <kbd>Ctrl</kbd>+<kbd>O</kbd> |
-| Quit | <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
-| Zoom in | <kbd>Ctrl</kbd>+<kbd>+</kbd> |
-| Zoom out | <kbd>Ctrl</kbd>+<kbd>-</kbd> |
-| Pan tool | <kbd>Space</kbd> |
-| Brush tool | <kbd>Ctrl</kbd>+<kbd>B</kbd> |
+| Abrir imagem | <kbd>Ctrl</kbd>+<kbd>O</kbd> |
+| Sair | <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
+| Aproximar | <kbd>Ctrl</kbd>+<kbd>+</kbd> |
+| Afastar | <kbd>Ctrl</kbd>+<kbd>-</kbd> |
+| Ferramenta mover | <kbd>Espaço</kbd> |
+| Ferramenta pincel | <kbd>Ctrl</kbd>+<kbd>B</kbd> |
 
-Mouse wheel over the canvas zooms. Drag with the Pan tool to move the canvas.
-Rotate left/right is available on the toolbar.
+A roda do mouse sobre o canvas aproxima. Arraste com a ferramenta Mover para
+deslocar o canvas. Girar para a esquerda/direita está na barra de ferramentas.
 
-## Screenshot
+## Captura de tela
 
-_Add a screenshot here._
+_Adicione uma captura de tela aqui._
 
-## License
+## Licença
 
 [GPL-3.0-or-later](LICENSE)

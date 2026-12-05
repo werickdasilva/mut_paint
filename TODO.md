@@ -28,7 +28,7 @@ Custam pouco agora e muito depois. Escreva a decisão final em `docs/ARCHITECTUR
 - [ ] (plugin) **Pincéis como dados, não código.** Um pincel é uma `BrushDefinition` (textura, espaçamento, curva de pressão...) que pode ser carregada de arquivo. Importar pincel por PNG e, depois, por plugin vira o mesmo caminho.
 - [ ] (plugin) **Nenhum tipo `gtk` novo em `core/`.** O núcleo fala só em `Document`, `Layer`, `Command`, `Tool` e eventos próprios. Cairo pode ficar.
 - [ ] **Erros tipados no núcleo** (`thiserror`), `anyhow` só na borda (main e GUI).
-- [ ] **Um idioma para a UI.** Decidir (sugestão: strings em inglês no código + `gettext` para traduzir depois).
+- [x] **Idioma: pt-BR como língua fonte.** Strings de UI passam por `gtk_gui::i18n::tr()`; gettext/outros idiomas entram no M10 sem mudar call sites.
 
 ### Estrutura de módulos alvo
 
@@ -102,7 +102,7 @@ Objetivo: compilar limpo e ter rede de segurança.
 - [x] GitHub Actions (`.github/workflows/ci.yml`): `fmt --check`, `clippy`, `build`, `test`
   - [x] Instalar `libgtk-4-dev` no runner (Ubuntu recente, que tenha GTK ≥ 4.14)
 - [x] Criar `docs/ARCHITECTURE.md` com as decisões acima
-- [ ] Criar `CHANGELOG.md` (formato Keep a Changelog)
+- [x] Criar `CHANGELOG.md` (formato Keep a Changelog)
 
 **Pronto quando:** CI verde e `cargo run` funciona de qualquer diretório, com estilo e ícones corretos.
 

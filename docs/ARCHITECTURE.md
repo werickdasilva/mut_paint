@@ -90,10 +90,16 @@ pub trait Command {
 - `thiserror` para erros tipados no núcleo (`core/error.rs`).
 - `anyhow` só na borda: `main` e `gtk_gui`.
 
-## Idioma da UI
+## Idioma
 
-- Strings em inglês no código.
-- Tradução futura via `gettext` (M10). Nada de string hardcoded em português.
+- **pt-BR é a língua fonte do projeto**: documentação, comentários e
+  strings de interface saem em português; identificadores do código ficam
+  em inglês (padrão do ecossistema Rust).
+- Toda string visível ao usuário passa por `gtk_gui::i18n::tr()`, que hoje
+  devolve o texto original.
+- O app fica **preparado para outros idiomas**: no M10 o corpo de `tr()` é
+  trocado por uma consulta ao gettext (ou similar) e os pontos de chamada
+  não mudam — só entram os arquivos de tradução.
 
 ## Estrutura de módulos alvo
 

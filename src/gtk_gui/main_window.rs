@@ -1,7 +1,7 @@
 use crate::{
     core::{app::Tools, event::AppEvents},
     geometry::Point,
-    gtk_gui::{actions, open_image::OpenImage},
+    gtk_gui::{actions, i18n::tr, open_image::OpenImage},
     program::Program,
 };
 use gtk::{
@@ -73,7 +73,7 @@ impl MainWindow {
     fn make_header_bar(label: Rc<Label>, rotate: Rc<Label>) -> CenterBox {
         let btn_open_image = Button::builder()
             .icon_name("insert-image")
-            .tooltip_text("Open Image")
+            .tooltip_text(tr("Abrir imagem"))
             .action_name(actions::app::OPEN_IMAGE)
             .build();
 
@@ -87,22 +87,22 @@ impl MainWindow {
             .build();
         let btn_zoom_in = Button::builder()
             .icon_name("zoom-in")
-            .tooltip_text("Zoom In")
+            .tooltip_markup(tr("Aproximar"))
             .action_name(actions::app::ZOOM_IN)
             .build();
         let btn_zoom_out = Button::builder()
             .icon_name("zoom-out")
-            .tooltip_text("Zoom Out")
+            .tooltip_markup(tr("Afastar"))
             .action_name(actions::app::ZOOM_OUT)
             .build();
         let btn_rotate_left = Button::builder()
             .icon_name("object-rotate-left-symbolic")
-            .tooltip_markup("Rotate Left")
+            .tooltip_markup(tr("Girar para a esquerda"))
             .action_name(actions::app::ROTATE_LEFT)
             .build();
         let btn_rotete_right = Button::builder()
             .icon_name("object-rotate-right-symbolic")
-            .tooltip_markup("Rotate Right")
+            .tooltip_markup(tr("Girar para a direita"))
             .action_name(actions::app::ROTATE_RIGHT)
             .build();
         center_widget.append(&btn_zoom_in);
@@ -125,13 +125,13 @@ impl MainWindow {
 
         let pan = ToggleButton::builder()
             .icon_name("tool-pan")
-            .tooltip_text("Pan")
+            .tooltip_text(tr("Mover"))
             .action_name(actions::app::TOGGLE_ACTION)
             .action_target(&Tools::Pan.to_string().to_variant())
             .build();
         let brush = ToggleButton::builder()
             .icon_name("tool-brush")
-            .tooltip_text("Brush")
+            .tooltip_text(tr("Pincel"))
             .action_name(actions::app::TOGGLE_ACTION)
             .action_target(&Tools::Brush.to_string().to_variant())
             .build();
@@ -170,7 +170,7 @@ impl MainWindow {
                                     Ok(()) => drawing.queue_draw(),
                                     Err(err) => {
                                         let dialog = AlertDialog::builder()
-                                            .message("Could not open image")
+                                            .message(tr("Não foi possível abrir a imagem"))
                                             .detail(&err)
                                             .modal(true)
                                             .build();

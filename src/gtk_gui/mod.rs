@@ -1,4 +1,5 @@
 pub mod actions;
+pub(crate) mod i18n;
 mod main_window;
 mod menu_bar;
 mod open_image;

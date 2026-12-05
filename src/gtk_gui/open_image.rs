@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 
+use crate::gtk_gui::i18n::tr;
 use gtk::{
     ApplicationWindow, FileDialog, FileFilter,
     gio::{Cancellable, prelude::FileExt},
@@ -15,7 +16,7 @@ impl OpenImage {
 
         let dialog = FileDialog::builder()
             .default_filter(&filters)
-            .title("Open Image")
+            .title(tr("Abrir imagem"))
             .modal(true)
             .build();
 
