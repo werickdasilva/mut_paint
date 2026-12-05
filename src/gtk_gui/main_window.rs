@@ -13,7 +13,9 @@ use gtk::{
         prelude::{ActionExt, ActionMapExt, ApplicationExt},
     },
     glib::{self, VariantType, clone, variant::ToVariant},
-    prelude::{BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, WidgetExt},
+    prelude::{
+        BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, ToggleButtonExt, WidgetExt,
+    },
 };
 use std::{rc::Rc, str::FromStr};
 
@@ -24,6 +26,7 @@ pub struct MainWindow {
     program: Rc<Program>,
     label_zoom: Rc<Label>,
     label_rotate: Rc<Label>,
+    btn_pan: ToggleButton,
 }
 
 impl MainWindow {
@@ -39,8 +42,9 @@ impl MainWindow {
 
         let drawing = DrawingArea::builder().hexpand(true).vexpand(true).build();
         let drawing = Rc::new(drawing);
+        let (tool_bar, btn_pan) = Self::make_tool_bar();
         let area_drawing = gtk::Box::new(Orientation::Horizontal, 0);
-        area_drawing.append(&Self::make_tool_bar());
+        area_drawing.append(&tool_bar);
         area_drawing.append(drawing.as_ref());
 
         vbox.append(&header_bar);
@@ -62,12 +66,14 @@ impl MainWindow {
             program: Rc::clone(&program),
             label_zoom,
             label_rotate,
+            btn_pan,
         }
     }
 
     fn make_header_bar(label: Rc<Label>, rotate: Rc<Label>) -> CenterBox {
         let btn_open_image = Button::builder()
             .icon_name("insert-image")
+            .tooltip_text("Open Image")
             .action_name(actions::app::OPEN_IMAGE)
             .build();
 
@@ -81,10 +87,12 @@ impl MainWindow {
             .build();
         let btn_zoom_in = Button::builder()
             .icon_name("zoom-in")
+            .tooltip_text("Zoom In")
             .action_name(actions::app::ZOOM_IN)
             .build();
         let btn_zoom_out = Button::builder()
             .icon_name("zoom-out")
+            .tooltip_text("Zoom Out")
             .action_name(actions::app::ZOOM_OUT)
             .build();
         let btn_rotate_left = Button::builder()
@@ -112,24 +120,28 @@ impl MainWindow {
             .build()
     }
 
-    fn make_tool_bar() -> gtk::Box {
+    fn make_tool_bar() -> (gtk::Box, ToggleButton) {
         let column = gtk::Box::new(Orientation::Vertical, 0);
 
         let pan = ToggleButton::builder()
             .icon_name("tool-pan")
+            .tooltip_text("Pan")
             .action_name(actions::app::TOGGLE_ACTION)
             .action_target(&Tools::Pan.to_string().to_variant())
             .build();
         let brush = ToggleButton::builder()
             .icon_name("tool-brush")
+            .tooltip_text("Brush")
             .action_name(actions::app::TOGGLE_ACTION)
             .action_target(&Tools::Brush.to_string().to_variant())
             .build();
 
+        brush.set_group(Some(&pan));
+
         column.append(&pan);
         column.append(&brush);
 
-        column
+        (column, pan)
     }
 
     pub fn open_image(&self) {
@@ -208,6 +220,7 @@ impl MainWindow {
     pub fn start(&self) {
         self.connect_events();
         self.drawing_events();
+        self.btn_pan.set_active(true);
         self.show();
     }
 

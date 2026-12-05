@@ -4,5 +4,5 @@ fn main() {
         "res/resources.gresource.xml",
         "compiled.gresource",
     );
-    println!("cargo:rerun-if-changed=res/icons");
+    println!("cargo:rerun-if-changed=res");
 }

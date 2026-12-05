@@ -3,5 +3,6 @@
   <gresource prefix="mut_paint/MutPaint">
     <file>icons/tool-pan.svg</file>
     <file>icons/tool-brush.svg</file>
+    <file>style.css</file>
   </gresource>
 </gresources>

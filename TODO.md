@@ -90,10 +90,10 @@ Objetivo: compilar limpo e ter rede de segurança.
 - [x] Mostrar diálogo de erro quando abrir imagem falhar (hoje falha em silêncio)
 
 ### Recursos
-- [ ] Adicionar `style.css` ao `resources.gresource.xml` e usar `CssProvider::load_from_resource`
-- [ ] Registrar o caminho dos ícones no `IconTheme` para `tool-pan` e `tool-brush` aparecerem
-- [ ] Botões de ferramenta mutuamente exclusivos (`ToggleButton::set_group`), com Pan marcado no início
-- [ ] Tooltips em todos os botões (zoom in/out, ferramentas)
+- [x] Adicionar `style.css` ao `resources.gresource.xml` e usar `CssProvider::load_from_resource`
+- [x] Registrar o caminho dos ícones no `IconTheme` para `tool-pan` e `tool-brush` aparecerem
+- [x] Botões de ferramenta mutuamente exclusivos (`ToggleButton::set_group`), com Pan marcado no início
+- [x] Tooltips em todos os botões (zoom in/out, ferramentas)
 
 ### Projeto
 - [ ] Renomear `readme.md` → `README.md` com: descrição, screenshot, dependências por distro, build, atalhos

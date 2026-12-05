@@ -12,7 +12,7 @@ use gtk::{
     gio::prelude::{ApplicationExt, ApplicationExtManual},
     glib::clone,
 };
-use std::{path::PathBuf, rc::Rc};
+use std::rc::Rc;
 
 const APP_ID: &str = "mut_paint.MutPaint";
 
@@ -25,6 +25,7 @@ impl GtkGui {
         let application = Application::builder().application_id(APP_ID).build();
         application.connect_startup(|app| {
             css_loader();
+            icon_theme_loader();
             MenuBar::install(app);
         });
         application.connect_activate(clone!(
@@ -48,17 +49,17 @@ impl GtkGui {
 
 pub fn css_loader() {
     let provider = CssProvider::new();
-    let path = PathBuf::from("res/style.css");
-    if path.exists() {
-        provider.load_from_path(&path);
-    } else {
-        eprintln!("Erro laod css");
-        return;
-    }
+    provider.load_from_resource("/mut_paint/MutPaint/style.css");
 
     gtk::style_context_add_provider_for_display(
         &gdk::Display::default().expect("Could not connect to a display"),
         &provider,
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
+}
+
+pub fn icon_theme_loader() {
+    let display = gdk::Display::default().expect("Could not connect to a display");
+    let icon_theme = gtk::IconTheme::for_display(&display);
+    icon_theme.add_resource_path("/mut_paint/MutPaint/icons");
 }
