@@ -1,0 +1,131 @@
+use crate::geometry::Point;
+use gtk::cairo::{Context, Matrix};
+
+/// Estado visual do documento: zoom, pan e rotação.
+///
+/// Separado do `Document` — a janela pergunta à view como transformar
+/// coordenadas e desenhar; o documento não sabe que ela existe.
+pub struct ViewState {
+    /// Posição do centro do documento na tela, em px.
+    pub position: Point,
+    /// Fator de zoom (1.0 = 100%).
+    pub zoom: f64,
+    /// Rotação em radianos.
+    pub rotation: f64,
+    /// Tamanho do conteúdo em px de documento (x = largura, y = altura).
+    content_size: Point,
+    /// Matriz documento → tela, recalculada por `update_matrix`.
+    matrix: Matrix,
+}
+
+impl ViewState {
+    pub fn new() -> Self {
+        ViewState {
+            position: Point::ZERO,
+            zoom: 1.0,
+            rotation: 0.0,
+            content_size: Point::ZERO,
+            matrix: Matrix::identity(),
+        }
+    }
+
+    /// Define o tamanho do conteúdo (chamar ao abrir um documento)
+    /// e recalcula a matriz.
+    pub fn set_content_size(&mut self, width: f64, height: f64) {
+        self.content_size = Point::new(width, height);
+        self.update_matrix();
+    }
+
+    /// Recalcula a matriz a partir de `position`, `zoom`, `rotation` e
+    /// `content_size`. Chamar depois de mudar qualquer um deles — assim
+    /// `screen_to_canvas` funciona mesmo antes do primeiro frame.
+    pub fn update_matrix(&mut self) {
+        let mut m = Matrix::identity();
+        m.translate(self.position.x, self.position.y);
+        m.rotate(self.rotation);
+        m.scale(self.zoom, self.zoom);
+        m.translate(-self.content_size.x / 2.0, -self.content_size.y / 2.0);
+        self.matrix = m;
+    }
+
+    /// Matriz atual (documento → tela).
+    pub fn matrix(&self) -> Matrix {
+        self.matrix
+    }
+
+    /// Converte uma coordenada de tela para coordenada do documento.
+    pub fn screen_to_canvas(&self, screen_point: Point) -> Point {
+        let mut m = self.matrix;
+        m.invert();
+        let (x, y) = m.transform_point(screen_point.x, screen_point.y);
+        Point::new(x, y)
+    }
+
+    /// Aplica a transformação visual num contexto cairo.
+    ///
+    /// Repete as mesmas operações que geram `matrix`, para compor com o
+    /// CTM que o contexto já tiver.
+    pub fn apply_transform(&self, ctx: &Context) {
+        ctx.translate(self.position.x, self.position.y);
+        ctx.rotate(self.rotation);
+        ctx.scale(self.zoom, self.zoom);
+        ctx.translate(-self.content_size.x / 2.0, -self.content_size.y / 2.0);
+    }
+}
+
+impl Default for ViewState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gtk::cairo::{Format, ImageSurface};
+
+    fn assert_matrix_close(a: &Matrix, b: &Matrix) {
+        for (x, y) in [
+            (a.xx(), b.xx()),
+            (a.yx(), b.yx()),
+            (a.xy(), b.xy()),
+            (a.yy(), b.yy()),
+            (a.x0(), b.x0()),
+            (a.y0(), b.y0()),
+        ] {
+            assert!((x - y).abs() < 1e-9, "{x} != {y}");
+        }
+    }
+
+    #[test]
+    fn matriz_confere_com_transformacao_do_contexto() {
+        let mut view = ViewState::new();
+        view.position = Point::new(30.0, -10.0);
+        view.zoom = 2.5;
+        view.rotation = 0.7;
+        view.set_content_size(200.0, 100.0);
+        view.update_matrix();
+
+        let surface = ImageSurface::create(Format::ARgb32, 10, 10).unwrap();
+        let ctx = Context::new(&surface).unwrap();
+        view.apply_transform(&ctx);
+
+        assert_matrix_close(&view.matrix(), &ctx.matrix());
+    }
+
+    #[test]
+    fn screen_to_canvas_desenvolve_a_transformacao() {
+        let mut view = ViewState::new();
+        view.position = Point::new(50.0, 20.0);
+        view.zoom = 1.5;
+        view.rotation = 0.3;
+        view.set_content_size(200.0, 100.0);
+
+        let doc_point = Point::new(42.0, -17.0);
+        let (sx, sy) = view.matrix().transform_point(doc_point.x, doc_point.y);
+        let back = view.screen_to_canvas(Point::new(sx, sy));
+
+        assert!((back.x - doc_point.x).abs() < 1e-9);
+        assert!((back.y - doc_point.y).abs() < 1e-9);
+    }
+}

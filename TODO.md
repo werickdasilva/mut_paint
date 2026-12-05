@@ -114,7 +114,7 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 
 ### Refatoração (!)
 - [x] Criar `core/document.rs` com `Document` e `Layer` (uma camada no início)
-- [ ] Criar `core/view.rs` movendo zoom/pan/rotação/matriz do `Canvas`
+- [x] Criar `core/view.rs` movendo zoom/pan/rotação/matriz do `Canvas`
 - [ ] `App` passa a guardar `Option<Document>` + `ViewState`
 - [ ] Criar `core/input.rs` com `PointerEvent` e converter os eventos GTK nele
 - [ ] Criar `trait Tool` e `ToolRegistry`; migrar Pan, Zoom, Rotate e Brush para o trait
