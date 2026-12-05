@@ -3,7 +3,6 @@ use mut_paint::{GtkGui, Program};
 use std::rc::Rc;
 
 fn main() {
-
     setup_resource();
 
     let program = Rc::new(Program::new());

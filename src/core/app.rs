@@ -8,7 +8,7 @@ use crate::{
 use gtk::{
     cairo::{Context, Format, ImageSurface},
     gdk::prelude::GdkCairoContextExt,
-    gdk_pixbuf::Pixbuf, glib::variant::ToVariant,
+    gdk_pixbuf::Pixbuf,
 };
 
 pub enum Tools {
@@ -20,7 +20,7 @@ impl Tools {
     pub fn as_str(&self) -> &'static str {
         match self {
             Tools::Pan => "pan",
-            Tools::Brush => "brush"
+            Tools::Brush => "brush",
         }
     }
 }
@@ -32,17 +32,16 @@ impl fmt::Display for Tools {
 }
 
 impl FromStr for Tools {
-    type Err  = &'static str;
+    type Err = &'static str;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "pan" => Ok(Tools::Pan),
             "brush" => Ok(Tools::Brush),
-            _ => Err("Tool Invalid")
+            _ => Err("Tool Invalid"),
         }
     }
 }
-
 
 pub struct App {
     canvas: Canvas,
@@ -50,7 +49,7 @@ pub struct App {
     zoom: ZoomTool,
     rotate: RotateTool,
     brush: BrushTool,
-    active_tool: Tools
+    active_tool: Tools,
 }
 
 impl App {
@@ -110,5 +109,11 @@ impl App {
 
     pub fn draw(&mut self, ctx: &Context) {
         self.canvas.draw(ctx);
+    }
+}
+
+impl Default for App {
+    fn default() -> Self {
+        Self::new()
     }
 }

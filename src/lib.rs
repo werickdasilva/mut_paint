@@ -1,8 +1,8 @@
 pub mod core;
 mod geometry;
+mod gtk_gui;
 mod program;
 mod tools;
-mod gtk_gui;
 
 pub use gtk_gui::GtkGui;
 pub use program::Program;

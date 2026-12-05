@@ -8,7 +8,7 @@ use gtk::{
 pub struct MenuBar {}
 
 impl MenuBar {
-    pub fn new(app: &Application) {
+    pub fn install(app: &Application) {
         let menu_bar = Menu::new();
 
         menu_bar.append_submenu(Some("File"), &Self::menu_file());

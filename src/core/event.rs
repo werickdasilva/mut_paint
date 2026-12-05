@@ -5,5 +5,5 @@ pub enum AppEvents {
     MouseUp(Point),
     MouseMove(Point),
     MouseDown(Point),
-    ScroolEvent{delta_y: f64}
+    ScrollEvent { delta_y: f64 },
 }

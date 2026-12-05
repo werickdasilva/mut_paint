@@ -24,7 +24,7 @@ impl BrushTool {
         brush_manager.load_default().unwrap();
 
         BrushTool {
-            brush_manager: brush_manager,
+            brush_manager,
             is_drawing: false,
             last_point: Point::ZERO,
             thickness: 15.0,

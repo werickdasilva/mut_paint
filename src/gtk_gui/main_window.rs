@@ -5,17 +5,17 @@ use crate::{
     program::Program,
 };
 use gtk::{
-    Application, ApplicationWindow, Button, CenterBox, DrawingArea, EventControllerMotion,
-    EventControllerScroll, EventControllerScrollFlags, GestureClick, Image, Label, Orientation,
-    ToggleButton,
+    AlertDialog, Application, ApplicationWindow, Button, CenterBox, DrawingArea,
+    EventControllerMotion, EventControllerScroll, EventControllerScrollFlags, GestureClick, Label,
+    Orientation, ToggleButton,
     gio::{
-        SimpleAction,
+        Cancellable, SimpleAction,
         prelude::{ActionExt, ActionMapExt, ApplicationExt},
     },
     glib::{self, VariantType, clone, variant::ToVariant},
     prelude::{BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, WidgetExt},
 };
-use std::{path::PathBuf, rc::Rc, str::FromStr};
+use std::{rc::Rc, str::FromStr};
 
 pub struct MainWindow {
     gtk_app: Application,
@@ -33,8 +33,8 @@ impl MainWindow {
             .hexpand(true)
             .vexpand(true)
             .build();
-        let label_zoom = Rc::new(Label::new(Some(&program.zoom_view().as_str())));
-        let label_rotate = Rc::new(Label::new(Some(&program.rotate_view().as_str())));
+        let label_zoom = Rc::new(Label::new(Some(program.zoom_view().as_str())));
+        let label_rotate = Rc::new(Label::new(Some(program.rotate_view().as_str())));
         let header_bar = Self::make_header_bar(label_zoom.clone(), label_rotate.clone());
 
         let drawing = DrawingArea::builder().hexpand(true).vexpand(true).build();
@@ -60,7 +60,7 @@ impl MainWindow {
             window,
             drawing: Rc::clone(&drawing),
             program: Rc::clone(&program),
-            label_zoom: label_zoom,
+            label_zoom,
             label_rotate,
         }
     }
@@ -70,7 +70,7 @@ impl MainWindow {
             .icon_name("insert-image")
             .action_name(actions::app::OPEN_IMAGE)
             .build();
-      
+
         let start_widget = gtk::Box::builder()
             .orientation(Orientation::Horizontal)
             .build();
@@ -144,6 +144,7 @@ impl MainWindow {
             #[strong]
             drawing,
             move |_, _| {
+                let window_clone = window.clone();
                 OpenImage::new().run(
                     &window,
                     clone!(
@@ -153,9 +154,21 @@ impl MainWindow {
                         drawing,
                         move |path| {
                             if let Some(path) = path {
-                                let url = path.to_str().unwrap();
-                                program.open_image(url);
-                                drawing.queue_draw();
+                                match program.open_image(&path) {
+                                    Ok(()) => drawing.queue_draw(),
+                                    Err(err) => {
+                                        let dialog = AlertDialog::builder()
+                                            .message("Could not open image")
+                                            .detail(&err)
+                                            .modal(true)
+                                            .build();
+                                        dialog.choose(
+                                            Some(&window_clone),
+                                            None::<&Cancellable>,
+                                            |_| {},
+                                        );
+                                    }
+                                }
                             }
                         }
                     ),
@@ -261,7 +274,7 @@ impl MainWindow {
             #[strong]
             drawing,
             move |_, _, y| {
-                program.on_event(AppEvents::ScroolEvent { delta_y: y });
+                program.on_event(AppEvents::ScrollEvent { delta_y: y });
                 if program.state.borrow().needs_paint() {
                     drawing.queue_draw();
                     program.state.borrow_mut().stop_request_paint();
@@ -350,8 +363,6 @@ impl MainWindow {
                     Ok(new_tool) => program.set_tool(new_tool),
                     Err(e) => eprintln!("Erro ao converter ferramenta: {}", e),
                 }
-
-
             },
         );
         self.on_register_action(
@@ -424,8 +435,13 @@ impl MainWindow {
             self.drawing,
             move |action, value| {
                 let value = value.expect("É obrigatorio ter um valor");
-                let new_tool  = value.to_string();
-                f(action, &new_tool.trim_matches('\''), program.clone(), drawing.clone());
+                let new_tool = value.to_string();
+                f(
+                    action,
+                    new_tool.trim_matches('\''),
+                    program.clone(),
+                    drawing.clone(),
+                );
                 action.set_state(value);
             }
         ));

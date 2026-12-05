@@ -8,7 +8,7 @@ use crate::{
     program::Program,
 };
 use gtk::{
-    Application, CssProvider, StyleContext, gdk,
+    Application, CssProvider, gdk,
     gio::prelude::{ApplicationExt, ApplicationExtManual},
     glib::clone,
 };
@@ -25,15 +25,14 @@ impl GtkGui {
         let application = Application::builder().application_id(APP_ID).build();
         application.connect_startup(|app| {
             css_loader();
-            MenuBar::new(app);
+            MenuBar::install(app);
         });
         application.connect_activate(clone!(
             #[strong]
             program,
             move |gtk_app| {
-                MenuBar::new(gtk_app);
                 let gui = GtkGui {
-                    main_window: Rc::new(MainWindow::new(&gtk_app, Rc::clone(&program))),
+                    main_window: Rc::new(MainWindow::new(gtk_app, Rc::clone(&program))),
                 };
 
                 gui.build_ui();
@@ -47,8 +46,7 @@ impl GtkGui {
     }
 }
 
-
-pub fn css_loader () {
+pub fn css_loader() {
     let provider = CssProvider::new();
     let path = PathBuf::from("res/style.css");
     if path.exists() {

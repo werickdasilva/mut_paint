@@ -40,7 +40,7 @@ impl BrushDefinition {
                 let dst = row_start + x * 4;
 
                 // ordem BGRA na memória (little-endian)
-                buff[dst + 0] = b_p;
+                buff[dst] = b_p;
                 buff[dst + 1] = g_p;
                 buff[dst + 2] = r_p;
                 buff[dst + 3] = a_u8;
@@ -67,10 +67,10 @@ impl BrushDefinition {
 
     pub fn get_cached(&mut self, thickness: f64, angle_deg: i32) -> &ImageSurface {
         let key = (thickness.round() as i32, angle_deg);
-        if !self.cache.contains_key(&key) {
-            if let Ok(surface) = self.generate_variant(thickness, angle_deg) {
-                self.cache.insert(key, surface);
-            }
+        if !self.cache.contains_key(&key)
+            && let Ok(surface) = self.generate_variant(thickness, angle_deg)
+        {
+            self.cache.insert(key, surface);
         }
 
         self.cache.get(&key).unwrap()

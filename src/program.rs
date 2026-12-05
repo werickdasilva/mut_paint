@@ -1,6 +1,9 @@
-use crate::core::{app::{App, Tools}, event::AppEvents};
+use crate::core::{
+    app::{App, Tools},
+    event::AppEvents,
+};
 use gtk::{cairo::Context, gdk_pixbuf::Pixbuf};
-use std::cell::RefCell;
+use std::{cell::RefCell, path::Path};
 
 #[derive(Default)]
 pub struct ProgramState {
@@ -37,11 +40,11 @@ impl Program {
     pub fn set_tool(&self, tool: Tools) {
         self.app.borrow_mut().set_tool(tool);
     }
-    
+
     pub fn zoom_in(&self) {
         self.app.borrow_mut().zoom_in();
     }
-    
+
     pub fn zoom_out(&self) {
         self.app.borrow_mut().zoom_out();
     }
@@ -49,7 +52,7 @@ impl Program {
     pub fn rotate_left(&self) {
         self.app.borrow_mut().rotate_left();
     }
-    
+
     pub fn rotate_right(&self) {
         self.app.borrow_mut().rotate_right();
     }
@@ -61,12 +64,15 @@ impl Program {
 
     pub fn rotate_view(&self) -> String {
         let rotate = self.app.borrow().get_rotate();
-        format!("{:.1}%", rotate)
+        format!("{:.1}°", rotate)
     }
-    pub fn open_image(&self, path: impl Into<String>) {
-        let pixbuf = Pixbuf::from_file(path.into());
-        if let Ok(image) = pixbuf {
-            self.app.borrow_mut().open(image);
+    pub fn open_image(&self, path: &Path) -> Result<(), String> {
+        match Pixbuf::from_file(path) {
+            Ok(pixbuf) => {
+                self.app.borrow_mut().open(pixbuf);
+                Ok(())
+            }
+            Err(e) => Err(e.to_string()),
         }
     }
 
@@ -78,5 +84,11 @@ impl Program {
 
     pub fn draw(&self, ctx: &Context) {
         self.app.borrow_mut().draw(ctx);
+    }
+}
+
+impl Default for Program {
+    fn default() -> Self {
+        Self::new()
     }
 }

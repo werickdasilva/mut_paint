@@ -18,6 +18,6 @@ pub mod app {
     pub const ZOOM_OUT: &str = concatcp!(APP_PREFIX, super::ZOOM_OUT);
     pub const ROTATE_LEFT: &str = concatcp!(APP_PREFIX, super::ROTATE_LEFT);
     pub const ROTATE_RIGHT: &str = concatcp!(APP_PREFIX, super::ROTATE_RIGHT);
-  
+
     pub const TOGGLE_ACTION: &str = concatcp!(APP_PREFIX, super::TOGGLE_ACTION);
 }

@@ -1,7 +1,5 @@
+use crate::core::canvas::Canvas;
 use std::f64;
-use crate::{
-    core::{canvas::Canvas, event::AppEvents},
-};
 
 pub struct RotateTool {
     step: f64,
@@ -18,6 +16,6 @@ impl RotateTool {
         canvas.rotation -= self.step
     }
     pub fn rotate_right(&self, canvas: &mut Canvas) {
-           canvas.rotation += self.step
+        canvas.rotation += self.step
     }
 }

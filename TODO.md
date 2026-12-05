@@ -79,15 +79,15 @@ pub trait Command {
 Objetivo: compilar limpo e ter rede de segurança.
 
 ### Código
-- [ ] `cargo fmt` em tudo
-- [ ] `cargo clippy --all-targets -- -D warnings` sem erros
-- [ ] Remover imports não usados
-- [ ] Trocar `StyleContext` (depreciado) pela API atual do GTK 4.10+
-- [ ] Renomear `ScroolEvent` → `ScrollEvent` (`core/event.rs`)
-- [ ] Corrigir rótulo de rotação: mostrar `°` em vez de `%` (`program.rs`, `rotate_view`)
-- [ ] `MenuBar::new` chamada duas vezes (`gtk_gui/mod.rs`): manter só uma
-- [ ] Trocar `path.to_str().unwrap()` por uso direto de `Path` (`main_window.rs`)
-- [ ] Mostrar diálogo de erro quando abrir imagem falhar (hoje falha em silêncio)
+- [x] `cargo fmt` em tudo
+- [x] `cargo clippy --all-targets -- -D warnings` sem erros
+- [x] Remover imports não usados
+- [x] Trocar `StyleContext` (depreciado) pela API atual do GTK 4.10+
+- [x] Renomear `ScroolEvent` → `ScrollEvent` (`core/event.rs`)
+- [x] Corrigir rótulo de rotação: mostrar `°` em vez de `%` (`program.rs`, `rotate_view`)
+- [x] `MenuBar::new` chamada duas vezes (`gtk_gui/mod.rs`): manter só uma
+- [x] Trocar `path.to_str().unwrap()` por uso direto de `Path` (`main_window.rs`)
+- [x] Mostrar diálogo de erro quando abrir imagem falhar (hoje falha em silêncio)
 
 ### Recursos
 - [ ] Adicionar `style.css` ao `resources.gresource.xml` e usar `CssProvider::load_from_resource`
