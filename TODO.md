@@ -115,10 +115,10 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 ### Refatoração (!)
 - [x] Criar `core/document.rs` com `Document` e `Layer` (uma camada no início)
 - [x] Criar `core/view.rs` movendo zoom/pan/rotação/matriz do `Canvas`
-- [ ] `App` passa a guardar `Option<Document>` + `ViewState`
-- [ ] Criar `core/input.rs` com `PointerEvent` e converter os eventos GTK nele
-- [ ] Criar `trait Tool` e `ToolRegistry`; migrar Pan, Zoom, Rotate e Brush para o trait
-- [ ] Criar `core/render.rs`: compõe as camadas visíveis em uma surface e a GUI só a desenha na tela
+- [x] `App` passa a guardar `Option<Document>` + `ViewState`
+- [x] Criar `core/input.rs` com `PointerEvent` e converter os eventos GTK nele
+- [x] Criar `trait Tool` e `ToolRegistry`; migrar Pan, Zoom, Rotate e Brush para o trait
+- [x] Criar `core/render.rs`: compõe as camadas visíveis em uma surface e a GUI só a desenha na tela
 
 ### Novo documento
 - [ ] Struct `PagePreset` (A4, B5, Tabloide, Personalizado) com mm → px via dpi

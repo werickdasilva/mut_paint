@@ -1,9 +1,9 @@
-use crate::core::canvas::Canvas;
 use crate::core::command::Command;
 use crate::core::input::PointerEvent;
 use crate::core::tool::{AppAction, Tool, ToolContext};
 use std::f64;
 
+/// Rotação é uma ferramenta "de fundo": responde só a ações de interface.
 pub struct RotateTool {
     step: f64,
 }
@@ -13,13 +13,6 @@ impl RotateTool {
         Self {
             step: f64::consts::PI / 36.0, //5 degrees
         }
-    }
-
-    pub fn rotate_left(&self, canvas: &mut Canvas) {
-        canvas.rotation -= self.step
-    }
-    pub fn rotate_right(&self, canvas: &mut Canvas) {
-        canvas.rotation += self.step
     }
 }
 

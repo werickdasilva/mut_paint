@@ -1,7 +1,13 @@
-use std::{fmt, str::FromStr};
-
 use crate::{
-    core::{canvas::Canvas, event::AppEvents},
+    core::{
+        command::History,
+        document::{DEFAULT_DPI, Document},
+        event::AppEvents,
+        input::ScrollEvent,
+        render,
+        tool::{AppAction, Tool, ToolContext, ToolRegistry},
+        view::ViewState,
+    },
     program::ProgramState,
     tools::{BrushTool, PanTool, RotateTool, ZoomTool},
 };
@@ -11,104 +17,175 @@ use gtk::{
     gdk_pixbuf::Pixbuf,
 };
 
-pub enum Tools {
-    Pan,
-    Brush,
-}
-
-impl Tools {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Tools::Pan => "pan",
-            Tools::Brush => "brush",
-        }
-    }
-}
-
-impl fmt::Display for Tools {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.as_str())
-    }
-}
-
-impl FromStr for Tools {
-    type Err = &'static str;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s {
-            "pan" => Ok(Tools::Pan),
-            "brush" => Ok(Tools::Brush),
-            _ => Err("Tool Invalid"),
-        }
-    }
-}
-
 pub struct App {
-    canvas: Canvas,
-    pan: PanTool,
-    zoom: ZoomTool,
-    rotate: RotateTool,
-    brush: BrushTool,
-    active_tool: Tools,
+    document: Option<Document>,
+    view: ViewState,
+    tools: ToolRegistry,
+    history: History,
 }
 
 impl App {
     pub fn new() -> Self {
+        let mut tools = ToolRegistry::new();
+        tools.register(Box::new(PanTool::new()));
+        tools.register(Box::new(ZoomTool::new()));
+        tools.register(Box::new(RotateTool::new()));
+        tools.register(Box::new(BrushTool::new()));
+        tools.set_active("builtin.pan");
+
         App {
-            canvas: Canvas::new(),
-            pan: PanTool::new(),
-            zoom: ZoomTool::new(),
-            rotate: RotateTool::new(),
-            brush: BrushTool::new(),
-            active_tool: Tools::Pan,
+            document: None,
+            view: ViewState::new(),
+            tools,
+            history: History::new(),
         }
     }
 
-    pub fn set_tool(&mut self, tool: Tools) {
-        self.active_tool = tool;
-    }
-
-    pub fn zoom_in(&mut self) {
-        self.zoom.zoom_in(&mut self.canvas);
-    }
-    pub fn zoom_out(&mut self) {
-        self.zoom.zoom_out(&mut self.canvas);
+    pub fn set_tool(&mut self, id: &str) {
+        self.tools.set_active(id);
     }
 
     pub fn get_zoom(&self) -> f64 {
-        self.canvas.zoom * 100.
+        self.view.zoom * 100.
     }
+
     pub fn get_rotate(&self) -> f64 {
-        self.canvas.rotation.to_degrees()
+        self.view.rotation.to_degrees()
+    }
+
+    /// Abre uma imagem como documento de uma camada.
+    pub fn open_image(&mut self, pixbuf: Pixbuf) {
+        let image = match ImageSurface::create(Format::ARgb32, pixbuf.width(), pixbuf.height()) {
+            Ok(surface) => surface,
+            Err(_) => return,
+        };
+        let ctx = Context::new(&image).unwrap();
+        ctx.set_source_pixbuf(&pixbuf, 0., 0.);
+        let _ = ctx.paint();
+
+        if let Ok(doc) = Document::from_surface(image, DEFAULT_DPI) {
+            self.view
+                .set_content_size(doc.width as f64, doc.height as f64);
+            self.document = Some(doc);
+        }
+    }
+
+    /// Cria um documento em branco (usado pelo "Novo documento" do M1).
+    pub fn new_document(&mut self, width: u32, height: u32, dpi: u32) {
+        if let Ok(doc) = Document::new_blank(width, height, dpi) {
+            self.view
+                .set_content_size(doc.width as f64, doc.height as f64);
+            self.document = Some(doc);
+        }
+    }
+
+    /// Executa `f` sobre a ferramenta ativa com um `ToolContext` novo.
+    /// Devolve se ela pediu repaint.
+    fn with_active_tool<F>(&mut self, f: F) -> bool
+    where
+        F: FnOnce(&mut Box<dyn Tool>, &mut ToolContext),
+    {
+        let mut ctx = ToolContext {
+            document: &mut self.document,
+            view: &mut self.view,
+            needs_paint: false,
+        };
+        let mut needs_paint = false;
+        if let Some(tool) = self.tools.active_mut() {
+            f(tool, &mut ctx);
+            needs_paint = ctx.needs_paint;
+        }
+        needs_paint
+    }
+
+    /// Executa `f` sobre todas as ferramentas com um `ToolContext` novo
+    /// compartilhado. Usado para scroll e ações de interface, que não
+    /// dependem da ferramenta ativa. Devolve se pediu repaint.
+    fn with_all_tools<F>(&mut self, f: F) -> bool
+    where
+        F: FnMut(&mut Box<dyn Tool>, &mut ToolContext),
+    {
+        let ids: Vec<_> = self.tools.ids().collect();
+        let mut ctx = ToolContext {
+            document: &mut self.document,
+            view: &mut self.view,
+            needs_paint: false,
+        };
+        let mut f = f;
+        for id in ids {
+            if let Some(tool) = self.tools.get_mut(id) {
+                f(tool, &mut ctx);
+            }
+        }
+        ctx.needs_paint
+    }
+
+    fn app_action(&mut self, action: AppAction) {
+        self.with_all_tools(|tool, ctx| {
+            let _ = tool.on_app_action(ctx, action);
+        });
+    }
+
+    pub fn zoom_in(&mut self) {
+        self.app_action(AppAction::ZoomIn);
+    }
+
+    pub fn zoom_out(&mut self) {
+        self.app_action(AppAction::ZoomOut);
     }
 
     pub fn rotate_left(&mut self) {
-        self.rotate.rotate_left(&mut self.canvas);
+        self.app_action(AppAction::RotateLeft);
     }
 
     pub fn rotate_right(&mut self) {
-        self.rotate.rotate_right(&mut self.canvas);
-    }
-
-    pub fn open(&mut self, pixbuf: Pixbuf) {
-        let image = ImageSurface::create(Format::ARgb32, pixbuf.width(), pixbuf.height()).unwrap();
-        let ctx = Context::new(&image).unwrap();
-        ctx.set_source_pixbuf(&pixbuf, 0., 0.);
-        ctx.paint().unwrap();
-
-        self.canvas.open(image);
+        self.app_action(AppAction::RotateRight);
     }
 
     pub fn on_event(&mut self, events: AppEvents, state: &mut ProgramState) {
-        match self.active_tool {
-            Tools::Pan => self.pan.on_event(events, &mut self.canvas, state),
-            Tools::Brush => self.brush.on_event(events, &mut self.canvas, state),
+        match events {
+            AppEvents::PointerDown(ev) => {
+                self.view.last_pointer = ev.position;
+                if self.with_active_tool(|tool, ctx| tool.on_press(ctx, &ev)) {
+                    state.request_paint();
+                }
+            }
+            AppEvents::PointerMove(ev) => {
+                self.view.last_pointer = ev.position;
+                if self.with_active_tool(|tool, ctx| tool.on_move(ctx, &ev)) {
+                    state.request_paint();
+                }
+            }
+            AppEvents::PointerUp(ev) => {
+                self.view.last_pointer = ev.position;
+                let mut released = None;
+                let needs_paint = self.with_active_tool(|tool, ctx| {
+                    released = tool.on_release(ctx, &ev);
+                });
+                if let (Some(cmd), Some(doc)) = (released, self.document.as_mut()) {
+                    self.history.execute(cmd, doc);
+                }
+                if needs_paint {
+                    state.request_paint();
+                }
+            }
+            AppEvents::Scroll { delta_x, delta_y } => {
+                let scroll = ScrollEvent {
+                    position: self.view.last_pointer,
+                    delta_x,
+                    delta_y,
+                };
+                if self.with_all_tools(|tool, ctx| tool.on_scroll(ctx, &scroll)) {
+                    state.request_paint();
+                }
+            }
         }
-        self.zoom.on_event(events, &mut self.canvas, state);
     }
 
     pub fn draw(&mut self, ctx: &Context) {
-        self.canvas.draw(ctx);
+        if let Some(doc) = &self.document {
+            render::render_document(ctx, doc, &self.view);
+        }
     }
 }
 

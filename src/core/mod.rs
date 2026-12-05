@@ -1,9 +1,9 @@
 pub mod app;
-pub mod canvas;
 pub mod command;
 pub mod document;
 pub mod error;
 pub mod event;
 pub mod input;
+pub mod render;
 pub mod tool;
 pub mod view;

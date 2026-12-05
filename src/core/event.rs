@@ -1,9 +1,10 @@
-use crate::geometry::Point;
+use crate::core::input::PointerEvent;
 
+/// Eventos de entrada vindos da GUI, já no formato do núcleo.
 #[derive(Debug, Clone, Copy)]
 pub enum AppEvents {
-    MouseUp(Point),
-    MouseMove(Point),
-    MouseDown(Point),
-    ScrollEvent { delta_y: f64 },
+    PointerDown(PointerEvent),
+    PointerMove(PointerEvent),
+    PointerUp(PointerEvent),
+    Scroll { delta_x: f64, delta_y: f64 },
 }

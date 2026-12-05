@@ -1,6 +1,9 @@
 use crate::core::error::CoreError;
 use gtk::cairo::{Format, ImageSurface};
 
+/// Dpi padrão para documentos novos e imagens abertas.
+pub const DEFAULT_DPI: u32 = 300;
+
 /// Modo de mesclagem de uma camada sobre as camadas abaixo dela.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum BlendMode {

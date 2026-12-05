@@ -1,6 +1,5 @@
 use crate::{
-    core::{app::Tools, event::AppEvents},
-    geometry::Point,
+    core::{event::AppEvents, input::PointerEvent},
     gtk_gui::{actions, i18n::tr, open_image::OpenImage},
     program::Program,
 };
@@ -17,7 +16,10 @@ use gtk::{
         BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, ToggleButtonExt, WidgetExt,
     },
 };
-use std::{rc::Rc, str::FromStr};
+use std::rc::Rc;
+
+const TOOL_PAN_ID: &str = "builtin.pan";
+const TOOL_BRUSH_ID: &str = "builtin.brush";
 
 pub struct MainWindow {
     gtk_app: Application,
@@ -127,13 +129,13 @@ impl MainWindow {
             .icon_name("tool-pan")
             .tooltip_text(tr("Mover"))
             .action_name(actions::app::TOGGLE_ACTION)
-            .action_target(&Tools::Pan.to_string().to_variant())
+            .action_target(&TOOL_PAN_ID.to_variant())
             .build();
         let brush = ToggleButton::builder()
             .icon_name("tool-brush")
             .tooltip_text(tr("Pincel"))
             .action_name(actions::app::TOGGLE_ACTION)
-            .action_target(&Tools::Brush.to_string().to_variant())
+            .action_target(&TOOL_BRUSH_ID.to_variant())
             .build();
 
         brush.set_group(Some(&pan));
@@ -246,7 +248,7 @@ impl MainWindow {
             #[strong]
             drawing,
             move |_, x, y| {
-                program.on_event(AppEvents::MouseMove(Point::new(x, y)));
+                program.on_event(AppEvents::PointerMove(PointerEvent::mouse(x, y)));
                 if program.state.borrow().needs_paint() {
                     drawing.queue_draw();
                     program.state.borrow_mut().stop_request_paint();
@@ -260,7 +262,7 @@ impl MainWindow {
             #[strong]
             drawing,
             move |_, _, x, y| {
-                program.on_event(AppEvents::MouseDown(Point::new(x, y)));
+                program.on_event(AppEvents::PointerDown(PointerEvent::mouse(x, y)));
                 if program.state.borrow().needs_paint() {
                     drawing.queue_draw();
                     program.state.borrow_mut().stop_request_paint();
@@ -273,7 +275,7 @@ impl MainWindow {
             #[strong]
             drawing,
             move |_, _, x, y| {
-                program.on_event(AppEvents::MouseUp(Point::new(x, y)));
+                program.on_event(AppEvents::PointerUp(PointerEvent::mouse(x, y)));
                 if program.state.borrow().needs_paint() {
                     drawing.queue_draw();
                     program.state.borrow_mut().stop_request_paint();
@@ -286,8 +288,11 @@ impl MainWindow {
             program,
             #[strong]
             drawing,
-            move |_, _, y| {
-                program.on_event(AppEvents::ScrollEvent { delta_y: y });
+            move |_, dx, dy| {
+                program.on_event(AppEvents::Scroll {
+                    delta_x: dx,
+                    delta_y: dy,
+                });
                 if program.state.borrow().needs_paint() {
                     drawing.queue_draw();
                     program.state.borrow_mut().stop_request_paint();
@@ -369,13 +374,9 @@ impl MainWindow {
     pub fn register_tools_action(&self) {
         let tool_action = self.on_register_statefull_action(
             actions::TOGGLE_ACTION,
-            Tools::Pan.as_str(),
-            |_, new_tool_name, program, _| {
-                println!("{}", new_tool_name);
-                match Tools::from_str(new_tool_name) {
-                    Ok(new_tool) => program.set_tool(new_tool),
-                    Err(e) => eprintln!("Erro ao converter ferramenta: {}", e),
-                }
+            TOOL_PAN_ID,
+            |_, new_tool, program, _| {
+                program.set_tool(new_tool);
             },
         );
         self.on_register_action(
@@ -385,7 +386,7 @@ impl MainWindow {
                 #[strong]
                 tool_action,
                 move |_, _| {
-                    tool_action.change_state(&actions::TOOL_PAN.to_variant());
+                    tool_action.change_state(&TOOL_PAN_ID.to_variant());
                 }
             ),
         );
@@ -396,7 +397,7 @@ impl MainWindow {
                 #[strong]
                 tool_action,
                 move |_, _| {
-                    tool_action.change_state(&actions::TOOL_BRUSH.to_variant());
+                    tool_action.change_state(&TOOL_BRUSH_ID.to_variant());
                 }
             ),
         );

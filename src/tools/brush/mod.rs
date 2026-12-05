@@ -3,14 +3,11 @@ mod brush_manager;
 
 use crate::{
     core::{
-        canvas::Canvas,
         command::Command,
-        event::AppEvents,
         input::PointerEvent,
         tool::{Tool, ToolContext},
     },
     geometry::Point,
-    program::ProgramState,
 };
 use brush_manager::BrushManager;
 use gtk::cairo::Context;
@@ -35,37 +32,6 @@ impl BrushTool {
             last_point: Point::ZERO,
             thickness: 15.0,
             spacing: 0.1,
-        }
-    }
-
-    pub fn on_event(&mut self, events: AppEvents, canvas: &mut Canvas, state: &mut ProgramState) {
-        match events {
-            AppEvents::MouseDown(point) => {
-                if let Some(ctx) = canvas.get_image_context() {
-                    let image_point = canvas.screen_to_canvas_coords(point);
-                    self.last_point = image_point;
-                    self.is_drawing = true;
-                    self.draw_stamp(&ctx, image_point);
-                    state.request_paint();
-                }
-            }
-            AppEvents::MouseMove(point) => {
-                if !self.is_drawing {
-                    return;
-                }
-
-                if let Some(ctx) = canvas.get_image_context() {
-                    let image_point = canvas.screen_to_canvas_coords(point);
-                    self.draw_stamps(&ctx, self.last_point, image_point);
-                    self.last_point = image_point;
-                    state.request_paint();
-                }
-            }
-            AppEvents::MouseUp(_) => {
-                self.is_drawing = false;
-                state.stop_request_paint();
-            }
-            _ => {}
         }
     }
 

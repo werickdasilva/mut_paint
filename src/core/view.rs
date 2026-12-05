@@ -14,6 +14,9 @@ pub struct ViewState {
     pub rotation: f64,
     /// Tamanho do conteúdo em px de documento (x = largura, y = altura).
     content_size: Point,
+    /// Última posição conhecida do ponteiro em coordenadas de tela.
+    /// Útil como âncora para ações sem evento de ponteiro (botões de zoom).
+    pub last_pointer: Point,
     /// Matriz documento → tela, recalculada por `update_matrix`.
     matrix: Matrix,
 }
@@ -25,6 +28,7 @@ impl ViewState {
             zoom: 1.0,
             rotation: 0.0,
             content_size: Point::ZERO,
+            last_pointer: Point::ZERO,
             matrix: Matrix::identity(),
         }
     }
