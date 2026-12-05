@@ -80,6 +80,13 @@ impl Program {
         self.state.borrow_mut().request_paint();
     }
 
+    pub fn export_png(&self, path: &std::path::Path) -> Result<(), String> {
+        self.app
+            .borrow()
+            .export_png(path)
+            .map_err(|e| e.to_string())
+    }
+
     pub fn on_event(&self, events: AppEvents) {
         self.app
             .borrow_mut()

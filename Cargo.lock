@@ -889,6 +889,7 @@ name = "mut_paint"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cairo-rs",
  "const_format",
  "glib-build-tools",
  "gtk4",

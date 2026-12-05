@@ -4,6 +4,7 @@ pub mod document;
 pub mod error;
 pub mod event;
 pub mod input;
+pub mod io;
 pub mod render;
 pub mod tool;
 pub mod view;

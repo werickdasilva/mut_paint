@@ -127,9 +127,9 @@ Objetivo: criar página, desenhar e salvar. Primeiro marco útil.
 - [x] Abrir imagem passa a criar `Document` com a imagem na camada
 
 ### Exportar
-- [ ] `core/io/png.rs`: `export_png(&Document, &Path) -> Result<()>`
-- [ ] "Salvar como..." / "Exportar PNG" (Ctrl+Shift+S) com `FileDialog`
-- [ ] Diálogo de erro em falha de escrita
+- [x] `core/io/png.rs`: `export_png(&Document, &Path) -> Result<()>`
+- [x] "Salvar como..." / "Exportar PNG" (Ctrl+Shift+S) com `FileDialog`
+- [x] Diálogo de erro em falha de escrita
 - [ ] Título da janela mostra nome do arquivo e `*` se houver alterações não salvas
 - [ ] Confirmar antes de fechar com alterações não salvas
 

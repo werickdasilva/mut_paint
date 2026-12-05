@@ -2,9 +2,10 @@ use crate::{
     core::{
         command::History,
         document::{DEFAULT_DPI, Document},
+        error::CoreError,
         event::AppEvents,
         input::ScrollEvent,
-        render,
+        io, render,
         tool::{AppAction, Tool, ToolContext, ToolRegistry},
         view::ViewState,
     },
@@ -191,6 +192,14 @@ impl App {
                     state.request_paint();
                 }
             }
+        }
+    }
+
+    /// Exporta o documento aberto como PNG. Erro se não houver documento.
+    pub fn export_png(&self, path: &std::path::Path) -> Result<(), CoreError> {
+        match &self.document {
+            Some(doc) => io::png::export_png(doc, path),
+            None => Err(CoreError::NoDocument),
         }
     }
 

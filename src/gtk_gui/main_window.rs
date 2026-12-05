@@ -1,6 +1,8 @@
 use crate::{
     core::{event::AppEvents, input::PointerEvent},
-    gtk_gui::{actions, i18n::tr, new_document::NewDocument, open_image::OpenImage},
+    gtk_gui::{
+        actions, i18n::tr, new_document::NewDocument, open_image::OpenImage, save_image::SaveImage,
+    },
     program::Program,
 };
 use gtk::{
@@ -241,6 +243,43 @@ impl MainWindow {
             .set_accels_for_action(actions::app::NEW_DOCUMENT, &["<Ctrl>N"]);
     }
 
+    pub fn export_png(&self) {
+        let window = self.window();
+        let program = self.program.clone();
+
+        let action = SimpleAction::new(actions::EXPORT_PNG, None);
+        action.connect_activate(clone!(
+            #[strong]
+            program,
+            move |_, _| {
+                let window_clone = window.clone();
+                SaveImage::new().run(
+                    &window,
+                    clone!(
+                        #[strong]
+                        program,
+                        move |path| {
+                            if let Some(path) = path
+                                && let Err(err) = program.export_png(&path)
+                            {
+                                let dialog = AlertDialog::builder()
+                                    .message(tr("Não foi possível exportar a imagem"))
+                                    .detail(&err)
+                                    .modal(true)
+                                    .build();
+                                dialog.choose(Some(&window_clone), None::<&Cancellable>, |_| {});
+                            }
+                        }
+                    ),
+                );
+            }
+        ));
+
+        self.gtk_app.add_action(&action);
+        self.gtk_app
+            .set_accels_for_action(actions::app::EXPORT_PNG, &["<Ctrl><Shift>S"]);
+    }
+
     pub fn exit(&self) {
         let app = self.gtk_app.clone();
         let action = SimpleAction::new(actions::EXIT, None);
@@ -275,6 +314,7 @@ impl MainWindow {
     pub fn connect_events(&self) {
         self.new_document();
         self.open_image();
+        self.export_png();
         self.register_zoom_action();
         self.register_rotate_action();
         self.register_tools_action();

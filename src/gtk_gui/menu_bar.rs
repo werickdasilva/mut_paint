@@ -20,11 +20,13 @@ impl MenuBar {
         let file = Menu::new();
         let new_document =
             MenuItem::new(Some(tr("Novo documento")), Some(actions::app::NEW_DOCUMENT));
+        let export_png = MenuItem::new(Some(tr("Exportar PNG")), Some(actions::app::EXPORT_PNG));
         let open_file = MenuItem::new(Some(tr("Abrir imagem")), Some(actions::app::OPEN_IMAGE));
         let exit = MenuItem::new(Some(tr("Sair")), Some(actions::app::EXIT));
 
         file.append_item(&new_document);
         file.append_item(&open_file);
+        file.append_item(&export_png);
         file.append_item(&exit);
 
         file

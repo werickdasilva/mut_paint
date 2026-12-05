@@ -4,6 +4,7 @@ mod main_window;
 mod menu_bar;
 mod new_document;
 mod open_image;
+mod save_image;
 
 use crate::{
     gtk_gui::{main_window::MainWindow, menu_bar::MenuBar},

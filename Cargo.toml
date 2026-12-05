@@ -9,6 +9,7 @@ authors = ["Werick da Silva <werick.s.santana34@gmail.com>"]
 
 [dependencies]
 anyhow = "1.0.100"
+cairo-rs = { version = "0.21.2", features = ["png"] }
 const_format = "0.2.35"
 gtk = { version = "0.10.1", package = "gtk4", features = ["v4_14"] }
 image = "0.25.8"
