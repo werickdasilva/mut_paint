@@ -34,6 +34,15 @@ impl PointerEvent {
     }
 }
 
+/// Evento de rolagem (roda do mouse ou touchpad).
+#[derive(Debug, Clone, Copy)]
+pub struct ScrollEvent {
+    /// Posição em coordenadas de tela, em px.
+    pub position: Point,
+    pub delta_x: f64,
+    pub delta_y: f64,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

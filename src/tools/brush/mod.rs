@@ -2,7 +2,13 @@ pub(crate) mod brush_definition;
 mod brush_manager;
 
 use crate::{
-    core::{canvas::Canvas, event::AppEvents},
+    core::{
+        canvas::Canvas,
+        command::Command,
+        event::AppEvents,
+        input::PointerEvent,
+        tool::{Tool, ToolContext},
+    },
     geometry::Point,
     program::ProgramState,
 };
@@ -105,5 +111,60 @@ impl BrushTool {
             };
             self.draw_stamp(ctx, p);
         }
+    }
+}
+
+impl Tool for BrushTool {
+    fn id(&self) -> &'static str {
+        "builtin.brush"
+    }
+
+    fn on_press(&mut self, ctx: &mut ToolContext, ev: &PointerEvent) {
+        let Some(doc) = ctx.document.as_mut() else {
+            return;
+        };
+        let layer = doc.active_layer_mut();
+        if layer.locked {
+            return;
+        }
+        let Ok(cctx) = Context::new(layer.surface.clone()) else {
+            return;
+        };
+
+        let image_point = ctx.view.screen_to_canvas(ev.position);
+        self.last_point = image_point;
+        self.is_drawing = true;
+        self.draw_stamp(&cctx, image_point);
+        ctx.needs_paint = true;
+    }
+
+    fn on_move(&mut self, ctx: &mut ToolContext, ev: &PointerEvent) {
+        if !self.is_drawing {
+            return;
+        }
+        let Some(doc) = ctx.document.as_mut() else {
+            return;
+        };
+        let layer = doc.active_layer_mut();
+        if layer.locked {
+            return;
+        }
+        let Ok(cctx) = Context::new(layer.surface.clone()) else {
+            return;
+        };
+
+        let image_point = ctx.view.screen_to_canvas(ev.position);
+        self.draw_stamps(&cctx, self.last_point, image_point);
+        self.last_point = image_point;
+        ctx.needs_paint = true;
+    }
+
+    fn on_release(
+        &mut self,
+        _ctx: &mut ToolContext,
+        _ev: &PointerEvent,
+    ) -> Option<Box<dyn Command>> {
+        self.is_drawing = false;
+        None
     }
 }

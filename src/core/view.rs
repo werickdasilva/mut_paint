@@ -71,6 +71,40 @@ impl ViewState {
         ctx.scale(self.zoom, self.zoom);
         ctx.translate(-self.content_size.x / 2.0, -self.content_size.y / 2.0);
     }
+
+    /// Zoom com âncora: o ponto do documento sob `anchor` (coordenada de
+    /// tela) permanece parado na tela. Funciona com rotação.
+    /// Retorna true se o zoom mudou de fato.
+    pub fn zoom_at(&mut self, anchor: Point, factor: f64) -> bool {
+        let new_zoom = (self.zoom * factor).clamp(0.1, 10.0);
+        if (new_zoom - self.zoom).abs() < f64::EPSILON {
+            return false;
+        }
+
+        // ponto do documento que está sob o cursor
+        let doc_point = self.screen_to_canvas(anchor);
+        self.zoom = new_zoom;
+
+        // posição tal que M_nova(doc_point) = anchor.
+        // M(p) = position + R*S*(p - centro), então:
+        // position = anchor - R*S*(doc_point - centro)
+        let mut rs = Matrix::identity();
+        rs.rotate(self.rotation);
+        rs.scale(self.zoom, self.zoom);
+        let (vx, vy) = rs.transform_point(
+            doc_point.x - self.content_size.x / 2.0,
+            doc_point.y - self.content_size.y / 2.0,
+        );
+        self.position = Point::new(anchor.x - vx, anchor.y - vy);
+        self.update_matrix();
+        true
+    }
+
+    /// Rotaciona a visão em `radians` e recalcula a matriz.
+    pub fn rotate_by(&mut self, radians: f64) {
+        self.rotation += radians;
+        self.update_matrix();
+    }
 }
 
 impl Default for ViewState {
@@ -127,5 +161,30 @@ mod tests {
 
         assert!((back.x - doc_point.x).abs() < 1e-9);
         assert!((back.y - doc_point.y).abs() < 1e-9);
+    }
+
+    #[test]
+    fn zoom_at_mantem_o_ponto_sob_o_cursor_parado() {
+        let mut view = ViewState::new();
+        view.position = Point::new(50.0, 20.0);
+        view.rotation = 0.4;
+        view.set_content_size(200.0, 100.0);
+
+        let anchor = Point::new(300.0, 150.0);
+        let doc_point = view.screen_to_canvas(anchor);
+
+        assert!(view.zoom_at(anchor, 1.5));
+        let (sx, sy) = view.matrix().transform_point(doc_point.x, doc_point.y);
+
+        assert!((sx - anchor.x).abs() < 1e-6);
+        assert!((sy - anchor.y).abs() < 1e-6);
+    }
+
+    #[test]
+    fn zoom_at_no_limite_nao_muda() {
+        let mut view = ViewState::new();
+        view.zoom = 10.0;
+        view.set_content_size(100.0, 100.0);
+        assert!(!view.zoom_at(Point::ZERO, 2.0));
     }
 }

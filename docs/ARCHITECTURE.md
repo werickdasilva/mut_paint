@@ -55,10 +55,17 @@ pub trait Tool {
     fn on_press(&mut self, ctx: &mut ToolContext, ev: &PointerEvent);
     fn on_move(&mut self, ctx: &mut ToolContext, ev: &PointerEvent);
     fn on_release(&mut self, ctx: &mut ToolContext, ev: &PointerEvent) -> Option<Box<dyn Command>>;
+    fn on_scroll(&mut self, ctx: &mut ToolContext, ev: &ScrollEvent) {}      // default: ignora
+    fn on_app_action(&mut self, ctx: &mut ToolContext, a: AppAction) -> bool { false }
     fn cursor(&self) -> CursorKind { CursorKind::Crosshair }
 }
 ```
 
+- `on_scroll` cobre roda do mouse/touchpad (zoom não é gesto de
+  pressionamento); `on_app_action` cobre botões/atalhos de interface
+  (`AppAction::ZoomIn`, `RotateLeft`...). Ambos têm default no-op.
+- `ToolContext` carrega `document: &mut Option<Document>` (None = estado
+  vazio), `view: &mut ViewState` e `needs_paint: bool` para pedir redraw.
 - Registro por id (`"builtin.brush"`) em `ToolRegistry` — nada de `match`
   gigante sobre tipo de ferramenta.
 - `ToolContext` expõe `&mut Document`, `&ViewState`, camada ativa e
