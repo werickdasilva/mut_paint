@@ -102,6 +102,7 @@ impl Tool for BrushTool {
         self.is_drawing = true;
         self.draw_stamp(&cctx, image_point);
         ctx.needs_paint = true;
+        ctx.document_dirty = true;
     }
 
     fn on_move(&mut self, ctx: &mut ToolContext, ev: &PointerEvent) {
@@ -123,6 +124,7 @@ impl Tool for BrushTool {
         self.draw_stamps(&cctx, self.last_point, image_point);
         self.last_point = image_point;
         ctx.needs_paint = true;
+        ctx.document_dirty = true;
     }
 
     fn on_release(

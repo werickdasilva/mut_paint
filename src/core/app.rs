@@ -23,6 +23,10 @@ pub struct App {
     view: ViewState,
     tools: ToolRegistry,
     history: History,
+    /// Caminho do arquivo de origem; `None` para documento novo.
+    file_path: Option<std::path::PathBuf>,
+    /// `true` quando o documento tem alterações não salvas.
+    dirty: bool,
 }
 
 impl App {
@@ -39,6 +43,8 @@ impl App {
             view: ViewState::new(),
             tools,
             history: History::new(),
+            file_path: None,
+            dirty: false,
         }
     }
 
@@ -55,7 +61,8 @@ impl App {
     }
 
     /// Abre uma imagem como documento de uma camada.
-    pub fn open_image(&mut self, pixbuf: Pixbuf) {
+    /// `path` é guardado para o título da janela.
+    pub fn open_image(&mut self, pixbuf: Pixbuf, path: Option<&std::path::Path>) {
         let image = match ImageSurface::create(Format::ARgb32, pixbuf.width(), pixbuf.height()) {
             Ok(surface) => surface,
             Err(_) => return,
@@ -68,6 +75,8 @@ impl App {
             self.view
                 .set_content_size(doc.width as f64, doc.height as f64);
             self.document = Some(doc);
+            self.file_path = path.map(|p| p.to_path_buf());
+            self.dirty = false;
         }
     }
 
@@ -89,6 +98,24 @@ impl App {
             self.view
                 .set_content_size(doc.width as f64, doc.height as f64);
             self.document = Some(doc);
+            self.file_path = None;
+            self.dirty = false;
+        }
+    }
+
+    /// Título da janela: "MutPaint — nome_do_arquivo" com " *" quando
+    /// há alterações não salvas. Documento sem arquivo vira "Sem título".
+    pub fn title(&self) -> String {
+        let name = self
+            .file_path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "Sem título".to_string());
+        if self.dirty {
+            format!("MutPaint — {name} *")
+        } else {
+            format!("MutPaint — {name}")
         }
     }
 
@@ -102,11 +129,13 @@ impl App {
             document: &mut self.document,
             view: &mut self.view,
             needs_paint: false,
+            document_dirty: false,
         };
         let mut needs_paint = false;
         if let Some(tool) = self.tools.active_mut() {
             f(tool, &mut ctx);
             needs_paint = ctx.needs_paint;
+            self.dirty |= ctx.document_dirty;
         }
         needs_paint
     }
@@ -123,6 +152,7 @@ impl App {
             document: &mut self.document,
             view: &mut self.view,
             needs_paint: false,
+            document_dirty: false,
         };
         let mut f = f;
         for id in ids {
@@ -130,6 +160,7 @@ impl App {
                 f(tool, &mut ctx);
             }
         }
+        self.dirty |= ctx.document_dirty;
         ctx.needs_paint
     }
 
@@ -195,12 +226,16 @@ impl App {
         }
     }
 
-    /// Exporta o documento aberto como PNG. Erro se não houver documento.
-    pub fn export_png(&self, path: &std::path::Path) -> Result<(), CoreError> {
+    /// Exporta o documento aberto como PNG. Em caso de sucesso, o
+    /// arquivo passa a ser o "documento salvo" (limpa o `*`).
+    pub fn export_png(&mut self, path: &std::path::Path) -> Result<(), CoreError> {
         match &self.document {
-            Some(doc) => io::png::export_png(doc, path),
-            None => Err(CoreError::NoDocument),
+            Some(doc) => io::png::export_png(doc, path)?,
+            None => return Err(CoreError::NoDocument),
         }
+        self.file_path = Some(path.to_path_buf());
+        self.dirty = false;
+        Ok(())
     }
 
     pub fn draw(&mut self, ctx: &Context) {

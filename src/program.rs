@@ -66,7 +66,7 @@ impl Program {
     pub fn open_image(&self, path: &std::path::Path) -> Result<(), String> {
         match Pixbuf::from_file(path) {
             Ok(pixbuf) => {
-                self.app.borrow_mut().open_image(pixbuf);
+                self.app.borrow_mut().open_image(pixbuf, Some(path));
                 Ok(())
             }
             Err(e) => Err(e.to_string()),
@@ -82,9 +82,14 @@ impl Program {
 
     pub fn export_png(&self, path: &std::path::Path) -> Result<(), String> {
         self.app
-            .borrow()
+            .borrow_mut()
             .export_png(path)
             .map_err(|e| e.to_string())
+    }
+
+    /// Título da janela com nome do arquivo e marca de não salvo.
+    pub fn title(&self) -> String {
+        self.app.borrow().title()
     }
 
     pub fn on_event(&self, events: AppEvents) {

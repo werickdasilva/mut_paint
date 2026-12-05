@@ -38,6 +38,9 @@ pub struct ToolContext<'a> {
     /// A ferramenta marca `true` quando altera pixels ou a visão,
     /// pedindo à GUI que redesenhe.
     pub needs_paint: bool,
+    /// A ferramenta marca `true` quando altera o conteúdo do documento
+    /// (não a visão). Usado para o `*` de "não salvo" no título.
+    pub document_dirty: bool,
 }
 
 /// Uma ferramenta interativa do editor.

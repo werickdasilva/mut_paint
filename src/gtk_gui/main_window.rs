@@ -246,11 +246,14 @@ impl MainWindow {
     pub fn export_png(&self) {
         let window = self.window();
         let program = self.program.clone();
+        let drawing = self.drawing.clone();
 
         let action = SimpleAction::new(actions::EXPORT_PNG, None);
         action.connect_activate(clone!(
             #[strong]
             program,
+            #[strong]
+            drawing,
             move |_, _| {
                 let window_clone = window.clone();
                 SaveImage::new().run(
@@ -258,16 +261,25 @@ impl MainWindow {
                     clone!(
                         #[strong]
                         program,
+                        #[strong]
+                        drawing,
                         move |path| {
-                            if let Some(path) = path
-                                && let Err(err) = program.export_png(&path)
-                            {
-                                let dialog = AlertDialog::builder()
-                                    .message(tr("Não foi possível exportar a imagem"))
-                                    .detail(&err)
-                                    .modal(true)
-                                    .build();
-                                dialog.choose(Some(&window_clone), None::<&Cancellable>, |_| {});
+                            if let Some(path) = path {
+                                match program.export_png(&path) {
+                                    Ok(()) => drawing.queue_draw(),
+                                    Err(err) => {
+                                        let dialog = AlertDialog::builder()
+                                            .message(tr("Não foi possível exportar a imagem"))
+                                            .detail(&err)
+                                            .modal(true)
+                                            .build();
+                                        dialog.choose(
+                                            Some(&window_clone),
+                                            None::<&Cancellable>,
+                                            |_| {},
+                                        );
+                                    }
+                                }
                             }
                         }
                     ),
@@ -308,6 +320,7 @@ impl MainWindow {
         self.connect_events();
         self.drawing_events();
         self.btn_pan.set_active(true);
+        self.window.set_title(Some(&self.program.title()));
         self.show();
     }
 
@@ -391,10 +404,14 @@ impl MainWindow {
         drawing.add_controller(motion);
         drawing.add_controller(gesture);
         drawing.add_controller(scroll);
+        let window = self.window();
         drawing.set_draw_func(clone!(
             #[strong]
             program,
+            #[strong]
+            window,
             move |_, ctx, _, _| {
+                window.set_title(Some(&program.title()));
                 program.draw(ctx);
             }
         ));
