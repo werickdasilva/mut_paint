@@ -101,7 +101,7 @@ Objetivo: compilar limpo e ter rede de segurança.
 - [x] `.gitignore` revisado
 - [x] GitHub Actions (`.github/workflows/ci.yml`): `fmt --check`, `clippy`, `build`, `test`
   - [x] Instalar `libgtk-4-dev` no runner (Ubuntu recente, que tenha GTK ≥ 4.14)
-- [ ] Criar `docs/ARCHITECTURE.md` com as decisões acima
+- [x] Criar `docs/ARCHITECTURE.md` com as decisões acima
 - [ ] Criar `CHANGELOG.md` (formato Keep a Changelog)
 
 **Pronto quando:** CI verde e `cargo run` funciona de qualquer diretório, com estilo e ícones corretos.
