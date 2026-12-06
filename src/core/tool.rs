@@ -67,6 +67,16 @@ pub trait Tool {
     fn on_app_action(&mut self, _ctx: &mut ToolContext, _action: AppAction) -> bool {
         false
     }
+    /// Lê uma opção numérica da ferramenta (ex.: "size", "opacity").
+    /// `None` = a ferramenta não tem essa opção. Default: nenhuma.
+    fn get_option(&self, _key: &str) -> Option<f64> {
+        None
+    }
+    /// Define uma opção numérica. Retorna `true` se a chave foi
+    /// reconhecida e aplicada. Default: não tratada.
+    fn set_option(&mut self, _key: &str, _value: f64) -> bool {
+        false
+    }
     fn cursor(&self) -> CursorKind {
         CursorKind::Crosshair
     }

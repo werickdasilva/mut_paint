@@ -1,6 +1,9 @@
 pub const OPEN_IMAGE: &str = "open-image";
 pub const NEW_DOCUMENT: &str = "new-document";
 pub const EXPORT_PNG: &str = "export-png";
+pub const UNDO: &str = "undo";
+pub const REDO: &str = "redo";
+pub const TOGGLE_UI: &str = "toggle-ui";
 pub const ZOOM_IN: &str = "zoom-in";
 pub const ZOOM_OUT: &str = "zoom-out";
 pub const ZOOM_ACTUAL: &str = "zoom-actual";
@@ -21,6 +24,9 @@ pub mod app {
     pub const OPEN_IMAGE: &str = concatcp!(APP_PREFIX, super::OPEN_IMAGE);
     pub const NEW_DOCUMENT: &str = concatcp!(APP_PREFIX, super::NEW_DOCUMENT);
     pub const EXPORT_PNG: &str = concatcp!(APP_PREFIX, super::EXPORT_PNG);
+    pub const UNDO: &str = concatcp!(APP_PREFIX, super::UNDO);
+    pub const REDO: &str = concatcp!(APP_PREFIX, super::REDO);
+    pub const TOGGLE_UI: &str = concatcp!(APP_PREFIX, super::TOGGLE_UI);
     pub const ZOOM_IN: &str = concatcp!(APP_PREFIX, super::ZOOM_IN);
     pub const ZOOM_OUT: &str = concatcp!(APP_PREFIX, super::ZOOM_OUT);
     pub const ZOOM_ACTUAL: &str = concatcp!(APP_PREFIX, super::ZOOM_ACTUAL);

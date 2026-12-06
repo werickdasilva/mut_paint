@@ -1,7 +1,7 @@
 use crate::{
     core::{
         command::History,
-        document::{DEFAULT_DPI, Document},
+        document::{BlendMode, DEFAULT_DPI, Document},
         error::CoreError,
         event::AppEvents,
         input::ScrollEvent,
@@ -17,6 +17,17 @@ use gtk::{
     gdk::{RGBA, prelude::GdkCairoContextExt},
     gdk_pixbuf::Pixbuf,
 };
+
+/// Informações de uma camada para a UI (painel de camadas).
+pub struct LayerInfo {
+    pub name: String,
+    pub visible: bool,
+    pub opacity: f64,
+    pub locked: bool,
+    pub blend: BlendMode,
+    /// `true` na camada que recebe os traços.
+    pub active: bool,
+}
 
 pub struct App {
     document: Option<Document>,
@@ -122,6 +133,115 @@ impl App {
         } else {
             format!("MutPaint — {name}")
         }
+    }
+
+    // ---------- opções da ferramenta ativa ----------
+
+    /// Lê uma opção numérica ("size", "opacity") da ferramenta ativa.
+    pub fn tool_option(&self, key: &str) -> Option<f64> {
+        let id = self.tools.active_id()?;
+        self.tools.get(id)?.get_option(key)
+    }
+
+    /// Define uma opção numérica na ferramenta ativa.
+    /// Retorna `false` se a ferramenta não reconheceu a chave.
+    pub fn set_tool_option(&mut self, key: &str, value: f64) -> bool {
+        self.tools
+            .active_mut()
+            .map(|t| t.set_option(key, value))
+            .unwrap_or(false)
+    }
+
+    // ---------- camadas ----------
+
+    /// Lista as camadas do documento para a UI. Vazio sem documento.
+    pub fn layers_info(&self) -> Vec<LayerInfo> {
+        match &self.document {
+            Some(doc) => doc
+                .layers
+                .iter()
+                .enumerate()
+                .map(|(i, l)| LayerInfo {
+                    name: l.name.clone(),
+                    visible: l.visible,
+                    opacity: l.opacity,
+                    locked: l.locked,
+                    blend: l.blend,
+                    active: i == doc.active_layer,
+                })
+                .collect(),
+            None => Vec::new(),
+        }
+    }
+
+    /// Mostra/esconde a camada `index`.
+    pub fn set_layer_visible(&mut self, index: usize, visible: bool) {
+        if let Some(doc) = &mut self.document
+            && let Some(layer) = doc.layers.get_mut(index)
+        {
+            layer.visible = visible;
+        }
+    }
+
+    /// Opacidade (0.0–1.0) da camada `index`.
+    pub fn set_layer_opacity(&mut self, index: usize, opacity: f64) {
+        if let Some(doc) = &mut self.document
+            && let Some(layer) = doc.layers.get_mut(index)
+        {
+            layer.opacity = opacity.clamp(0.0, 1.0);
+        }
+    }
+
+    /// Modo de mesclagem da camada `index`.
+    pub fn set_layer_blend(&mut self, index: usize, blend: BlendMode) {
+        if let Some(doc) = &mut self.document
+            && let Some(layer) = doc.layers.get_mut(index)
+        {
+            layer.blend = blend;
+        }
+    }
+
+    /// Torna a camada `index` a ativa (destino dos traços).
+    pub fn select_layer(&mut self, index: usize) {
+        if let Some(doc) = &mut self.document
+            && index < doc.layers.len()
+        {
+            doc.active_layer = index;
+        }
+    }
+
+    /// Adiciona uma camada acima da ativa. Retorna false sem documento
+    /// ou se a criação da surface falhar.
+    pub fn add_layer(&mut self) -> bool {
+        let Some(doc) = &mut self.document else {
+            return false;
+        };
+        let name = format!("Camada {}", doc.layers.len() + 1);
+        match doc.add_layer(name) {
+            Ok(_) => {
+                self.dirty = true;
+                true
+            }
+            Err(_) => false,
+        }
+    }
+
+    // ---------- histórico ----------
+
+    /// Desfaz a última ação. Retorna o nome do comando desfeito.
+    pub fn undo(&mut self) -> Option<String> {
+        let doc = self.document.as_mut()?;
+        let name = self.history.undo(doc)?;
+        self.dirty = true;
+        Some(name)
+    }
+
+    /// Refaz a última ação desfeita.
+    pub fn redo(&mut self) -> Option<String> {
+        let doc = self.document.as_mut()?;
+        let name = self.history.redo(doc)?;
+        self.dirty = true;
+        Some(name)
     }
 
     /// Executa `f` sobre a ferramenta ativa com um `ToolContext` novo.

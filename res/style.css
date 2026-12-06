@@ -1,3 +1,22 @@
-.tool-bar {
-    background-color: #3D3D3D;
+/* Painéis flutuantes sobre o canvas */
+.floating-panel {
+  background-color: alpha(@theme_bg_color, 0.94);
+  color: @theme_fg_color;
+  border-radius: 14px;
+  padding: 6px;
+  border: 1px solid alpha(black, 0.25);
+  box-shadow: 0 3px 12px alpha(black, 0.35);
+}
+
+.floating-panel .tool {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+}
+
+.floating-panel scale { min-width: 130px; }
+
+/* Camada bloqueada/inativa no painel de camadas */
+.dim-label {
+  opacity: 0.5;
 }

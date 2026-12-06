@@ -19,6 +19,8 @@ pub struct BrushTool {
     last_point: Point,
     thickness: f64,
     spacing: f64,
+    /// Opacidade do traço de 0.0 a 1.0.
+    opacity: f64,
 }
 
 impl BrushTool {
@@ -32,6 +34,7 @@ impl BrushTool {
             last_point: Point::ZERO,
             thickness: 15.0,
             spacing: 0.1,
+            opacity: 1.0,
         }
     }
 
@@ -49,7 +52,7 @@ impl BrushTool {
             let x = image_point.x - (cached.width() as f64) / 2.0;
             let y = image_point.y - (cached.height() as f64) / 2.0;
             ctx.set_source_surface(cached, x, y).unwrap();
-            ctx.paint().unwrap();
+            ctx.paint_with_alpha(self.opacity).unwrap();
             ctx.restore().unwrap();
         }
     }
@@ -134,5 +137,27 @@ impl Tool for BrushTool {
     ) -> Option<Box<dyn Command>> {
         self.is_drawing = false;
         None
+    }
+
+    fn get_option(&self, key: &str) -> Option<f64> {
+        match key {
+            "size" => Some(self.thickness),
+            "opacity" => Some(self.opacity),
+            _ => None,
+        }
+    }
+
+    fn set_option(&mut self, key: &str, value: f64) -> bool {
+        match key {
+            "size" => {
+                self.thickness = value.clamp(1.0, 500.0);
+                true
+            }
+            "opacity" => {
+                self.opacity = value.clamp(0.0, 1.0);
+                true
+            }
+            _ => false,
+        }
     }
 }

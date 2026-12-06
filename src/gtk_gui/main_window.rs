@@ -1,22 +1,21 @@
 use crate::{
     core::{event::AppEvents, input::PointerEvent},
     gtk_gui::{
-        actions, i18n::tr, new_document::NewDocument, open_image::OpenImage, save_image::SaveImage,
+        actions, floating, history_bar, i18n::tr, menu, new_document::NewDocument,
+        open_image::OpenImage, save_image::SaveImage, side_panel::SidePanel, tool_options,
+        tool_palette,
     },
     program::Program,
 };
 use gtk::{
-    AlertDialog, Application, ApplicationWindow, Button, CenterBox, DrawingArea,
-    EventControllerMotion, EventControllerScroll, EventControllerScrollFlags, GestureClick, Label,
-    Orientation, ToggleButton,
+    AlertDialog, Align, Application, ApplicationWindow, DrawingArea, EventControllerMotion,
+    EventControllerScroll, EventControllerScrollFlags, GestureClick, Label, Overlay, Stack,
     gio::{
         Cancellable, SimpleAction,
         prelude::{ActionExt, ActionMapExt, ApplicationExt},
     },
-    glib::{self, VariantType, clone, variant::ToVariant},
-    prelude::{
-        BoxExt, DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, ToggleButtonExt, WidgetExt,
-    },
+    glib::{self, VariantType, clone, prelude::Cast, variant::ToVariant},
+    prelude::{DrawingAreaExtManual, GtkApplicationExt, GtkWindowExt, WidgetExt},
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -30,134 +29,70 @@ pub struct MainWindow {
     program: Rc<Program>,
     label_zoom: Rc<Label>,
     label_rotate: Rc<Label>,
-    btn_pan: ToggleButton,
+    options_stack: Stack,
+    side_panel: Rc<SidePanel>,
+    /// Painéis flutuantes escondidos juntos pelo F10 (modo imersivo).
+    ui_widgets: Vec<gtk::Widget>,
 }
 
 impl MainWindow {
     pub fn new(gtk_app: &Application, program: Rc<Program>) -> Self {
-        let vbox = gtk::Box::builder()
-            .orientation(Orientation::Vertical)
-            .hexpand(true)
-            .vexpand(true)
-            .build();
         let label_zoom = Rc::new(Label::new(Some(program.zoom_view().as_str())));
         let label_rotate = Rc::new(Label::new(Some(program.rotate_view().as_str())));
-        let header_bar = Self::make_header_bar(label_zoom.clone(), label_rotate.clone());
 
-        let drawing = DrawingArea::builder().hexpand(true).vexpand(true).build();
-        let drawing = Rc::new(drawing);
-        let (tool_bar, btn_pan) = Self::make_tool_bar();
-        let area_drawing = gtk::Box::new(Orientation::Horizontal, 0);
-        area_drawing.append(&tool_bar);
-        area_drawing.append(drawing.as_ref());
+        let drawing = Rc::new(DrawingArea::builder().hexpand(true).vexpand(true).build());
 
-        vbox.append(&header_bar);
-        vbox.append(&area_drawing);
+        // O canvas ocupa a janela inteira; os painéis flutuam por cima.
+        let overlay = Overlay::new();
+        overlay.set_child(Some(drawing.as_ref()));
+
+        let menu_panel = menu::build();
+        let palette = tool_palette::build();
+        let (options, options_stack) =
+            tool_options::build(program.clone(), label_zoom.clone(), label_rotate.clone());
+        let side_panel = SidePanel::build(program.clone(), drawing.clone());
+        let history = history_bar::build();
+
+        floating::place(&overlay, &menu_panel, Align::Start, Align::Start);
+        floating::place(&overlay, &options, Align::Center, Align::Start);
+        floating::place(&overlay, side_panel.widget(), Align::End, Align::Start);
+        floating::place(&overlay, &palette, Align::Start, Align::Center);
+        floating::place(&overlay, &history, Align::Start, Align::End);
+
+        let ui_widgets: Vec<gtk::Widget> = vec![
+            menu_panel.upcast(),
+            options.upcast(),
+            side_panel.widget().clone().upcast(),
+            palette.upcast(),
+            history.upcast(),
+        ];
 
         let window = ApplicationWindow::builder()
             .application(gtk_app)
-            .default_width(700)
-            .default_height(500)
+            .default_width(1200)
+            .default_height(750)
             .title("MutPaint")
-            .show_menubar(true)
-            .child(&vbox)
+            .child(&overlay)
             .build();
 
         MainWindow {
             gtk_app: gtk_app.clone(),
             window,
-            drawing: Rc::clone(&drawing),
-            program: Rc::clone(&program),
+            drawing,
+            program,
             label_zoom,
             label_rotate,
-            btn_pan,
+            options_stack,
+            side_panel,
+            ui_widgets,
         }
-    }
-
-    fn make_header_bar(label: Rc<Label>, rotate: Rc<Label>) -> CenterBox {
-        let btn_open_image = Button::builder()
-            .icon_name("insert-image")
-            .tooltip_text(tr("Abrir imagem"))
-            .action_name(actions::app::OPEN_IMAGE)
-            .build();
-
-        let start_widget = gtk::Box::builder()
-            .orientation(Orientation::Horizontal)
-            .build();
-        let btn_new_document = Button::builder()
-            .icon_name("document-new")
-            .tooltip_text(tr("Novo documento"))
-            .action_name(actions::app::NEW_DOCUMENT)
-            .build();
-        start_widget.append(&btn_new_document);
-        start_widget.append(&btn_open_image);
-
-        let center_widget = gtk::Box::builder()
-            .orientation(Orientation::Horizontal)
-            .build();
-        let btn_zoom_in = Button::builder()
-            .icon_name("zoom-in")
-            .tooltip_markup(tr("Aproximar"))
-            .action_name(actions::app::ZOOM_IN)
-            .build();
-        let btn_zoom_out = Button::builder()
-            .icon_name("zoom-out")
-            .tooltip_markup(tr("Afastar"))
-            .action_name(actions::app::ZOOM_OUT)
-            .build();
-        let btn_rotate_left = Button::builder()
-            .icon_name("object-rotate-left-symbolic")
-            .tooltip_markup(tr("Girar para a esquerda"))
-            .action_name(actions::app::ROTATE_LEFT)
-            .build();
-        let btn_rotete_right = Button::builder()
-            .icon_name("object-rotate-right-symbolic")
-            .tooltip_markup(tr("Girar para a direita"))
-            .action_name(actions::app::ROTATE_RIGHT)
-            .build();
-        center_widget.append(&btn_zoom_in);
-        center_widget.append(label.as_ref());
-        center_widget.append(&btn_zoom_out);
-        center_widget.append(&btn_rotate_left);
-        center_widget.append(rotate.as_ref());
-        center_widget.append(&btn_rotete_right);
-
-        CenterBox::builder()
-            .css_classes(["tool-bar"])
-            .start_widget(&start_widget)
-            .center_widget(&center_widget)
-            .height_request(40)
-            .build()
-    }
-
-    fn make_tool_bar() -> (gtk::Box, ToggleButton) {
-        let column = gtk::Box::new(Orientation::Vertical, 0);
-
-        let pan = ToggleButton::builder()
-            .icon_name("tool-pan")
-            .tooltip_text(tr("Mover"))
-            .action_name(actions::app::TOGGLE_ACTION)
-            .action_target(&TOOL_PAN_ID.to_variant())
-            .build();
-        let brush = ToggleButton::builder()
-            .icon_name("tool-brush")
-            .tooltip_text(tr("Pincel"))
-            .action_name(actions::app::TOGGLE_ACTION)
-            .action_target(&TOOL_BRUSH_ID.to_variant())
-            .build();
-
-        brush.set_group(Some(&pan));
-
-        column.append(&pan);
-        column.append(&brush);
-
-        (column, pan)
     }
 
     pub fn open_image(&self) {
         let window = self.window();
         let program = self.program.clone();
         let drawing = self.drawing.clone();
+        let side_panel = self.side_panel.clone();
 
         let action = SimpleAction::new(actions::OPEN_IMAGE, None);
         action.connect_activate(clone!(
@@ -165,6 +100,8 @@ impl MainWindow {
             program,
             #[strong]
             drawing,
+            #[strong]
+            side_panel,
             move |_, _| {
                 let window_clone = window.clone();
                 OpenImage::new().run(
@@ -174,10 +111,15 @@ impl MainWindow {
                         program,
                         #[strong]
                         drawing,
+                        #[strong]
+                        side_panel,
                         move |path| {
                             if let Some(path) = path {
                                 match program.open_image(&path) {
-                                    Ok(()) => drawing.queue_draw(),
+                                    Ok(()) => {
+                                        side_panel.refresh();
+                                        drawing.queue_draw();
+                                    }
                                     Err(err) => {
                                         let dialog = AlertDialog::builder()
                                             .message(tr("Não foi possível abrir a imagem"))
@@ -207,6 +149,7 @@ impl MainWindow {
         let window = self.window();
         let program = self.program.clone();
         let drawing = self.drawing.clone();
+        let side_panel = self.side_panel.clone();
 
         let action = SimpleAction::new(actions::NEW_DOCUMENT, None);
         action.connect_activate(clone!(
@@ -214,6 +157,8 @@ impl MainWindow {
             program,
             #[strong]
             drawing,
+            #[strong]
+            side_panel,
             move |_, _| {
                 NewDocument::new().run(
                     &window,
@@ -222,6 +167,8 @@ impl MainWindow {
                         program,
                         #[strong]
                         drawing,
+                        #[strong]
+                        side_panel,
                         move |options| {
                             if let Some(options) = options {
                                 program.new_document(
@@ -230,6 +177,7 @@ impl MainWindow {
                                     options.dpi,
                                     options.background,
                                 );
+                                side_panel.refresh();
                                 drawing.queue_draw();
                             }
                         }
@@ -290,6 +238,55 @@ impl MainWindow {
         self.gtk_app.add_action(&action);
         self.gtk_app
             .set_accels_for_action(actions::app::EXPORT_PNG, &["<Ctrl><Shift>S"]);
+    }
+
+    /// Desfazer/refazer — delegam ao `History` do `App`.
+    fn register_edit_actions(&self) {
+        // Registrados manualmente para também sincronizar o painel de
+        // camadas (o `on_register_action` só injeta program+drawing).
+        for (name, accels, redo) in [
+            (actions::UNDO, &["<Ctrl>Z"][..], false),
+            (actions::REDO, &["<Ctrl><Shift>Z"][..], true),
+        ] {
+            let action = SimpleAction::new(name, None);
+            action.connect_activate(clone!(
+                #[strong(rename_to = program)]
+                self.program,
+                #[strong(rename_to = drawing)]
+                self.drawing,
+                #[strong(rename_to = side_panel)]
+                self.side_panel,
+                move |_, _| {
+                    if redo {
+                        program.redo();
+                    } else {
+                        program.undo();
+                    }
+                    side_panel.refresh();
+                    drawing.queue_draw();
+                }
+            ));
+            self.gtk_app.add_action(&action);
+            self.gtk_app
+                .set_accels_for_action(&format!("app.{}", name), accels);
+        }
+    }
+
+    /// F10: mostra/esconde todos os painéis flutuantes (modo imersivo).
+    fn register_toggle_ui(&self) {
+        let action = SimpleAction::new(actions::TOGGLE_UI, None);
+        let visible = Cell::new(true);
+        let widgets = self.ui_widgets.clone();
+        action.connect_activate(move |_, _| {
+            let v = !visible.get();
+            visible.set(v);
+            for w in &widgets {
+                w.set_visible(v);
+            }
+        });
+        self.gtk_app.add_action(&action);
+        self.gtk_app
+            .set_accels_for_action(actions::app::TOGGLE_UI, &["F10"]);
     }
 
     /// Intercepta o fechamento da janela: se houver alterações não
@@ -401,15 +398,44 @@ impl MainWindow {
     pub fn start(&self) {
         self.connect_events();
         self.drawing_events();
-        self.btn_pan.set_active(true);
+        self.start_status_sync();
         self.window.set_title(Some(&self.program.title()));
         self.show();
+    }
+
+    /// Sincroniza título da janela e labels de zoom/rotação.
+    ///
+    /// Roda num timer fora do `draw_func` de propósito: alterar widgets
+    /// durante o snapshot do GTK causa relayout e o warning
+    /// "Trying to snapshot ... without a current allocation".
+    fn start_status_sync(&self) {
+        let program = self.program.clone();
+        let window = self.window.clone();
+        let label_zoom = self.label_zoom.clone();
+        let label_rotate = self.label_rotate.clone();
+        glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
+            let title = program.title();
+            if window.title().as_deref() != Some(title.as_str()) {
+                window.set_title(Some(&title));
+            }
+            let zoom = program.zoom_view();
+            if label_zoom.text().as_str() != zoom {
+                label_zoom.set_label(&zoom);
+            }
+            let rotate = program.rotate_view();
+            if label_rotate.text().as_str() != rotate {
+                label_rotate.set_label(&rotate);
+            }
+            glib::ControlFlow::Continue
+        });
     }
 
     pub fn connect_events(&self) {
         self.new_document();
         self.open_image();
         self.export_png();
+        self.register_edit_actions();
+        self.register_toggle_ui();
         self.confirm_close();
         self.register_zoom_action();
         self.register_rotate_action();
@@ -487,14 +513,11 @@ impl MainWindow {
         drawing.add_controller(motion);
         drawing.add_controller(gesture);
         drawing.add_controller(scroll);
-        let window = self.window();
+        let program = self.program.clone();
         drawing.set_draw_func(clone!(
             #[strong]
             program,
-            #[strong]
-            window,
             move |_, ctx, width, height| {
-                window.set_title(Some(&program.title()));
                 program.draw(ctx, width as f64, height as f64);
             }
         ));
@@ -598,11 +621,14 @@ impl MainWindow {
     }
 
     pub fn register_tools_action(&self) {
+        let options_stack = self.options_stack.clone();
         let tool_action = self.on_register_statefull_action(
             actions::TOGGLE_ACTION,
             TOOL_PAN_ID,
-            |_, new_tool, program, _| {
+            move |_, new_tool, program, _| {
                 program.set_tool(new_tool);
+                // Troca a página de opções junto com a ferramenta.
+                options_stack.set_visible_child_name(new_tool);
             },
         );
         self.on_register_action(

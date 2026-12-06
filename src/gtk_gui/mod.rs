@@ -1,15 +1,17 @@
 pub mod actions;
+pub(crate) mod floating;
+mod history_bar;
 pub(crate) mod i18n;
 mod main_window;
-mod menu_bar;
+mod menu;
 mod new_document;
 mod open_image;
 mod save_image;
+mod side_panel;
+mod tool_options;
+mod tool_palette;
 
-use crate::{
-    gtk_gui::{main_window::MainWindow, menu_bar::MenuBar},
-    program::Program,
-};
+use crate::{gtk_gui::main_window::MainWindow, program::Program};
 use gtk::{
     Application, CssProvider, gdk,
     gio::prelude::{ApplicationExt, ApplicationExtManual},
@@ -26,10 +28,9 @@ pub struct GtkGui {
 impl GtkGui {
     pub fn start(program: Rc<Program>) {
         let application = Application::builder().application_id(APP_ID).build();
-        application.connect_startup(|app| {
+        application.connect_startup(|_| {
             css_loader();
             icon_theme_loader();
-            MenuBar::install(app);
         });
         application.connect_activate(clone!(
             #[strong]
